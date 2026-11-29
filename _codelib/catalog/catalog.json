@@ -1448,8 +1448,9 @@
         "Property Set ApplicationHandlerRef(ByRef ObjRef As ApplicationHandler)",
         "Property Get ExtensionKey() As String",
         "Property Get AppFileTableName() As String",
-        "Function CreateAppFile(ByVal FileID As String, ByVal FileName As String, Optional ByVal ExtFilterFieldName As String, Optional ExtFilterValue As Variant) As Boolean",
-        "Function SaveAppFile(ByVal FileID As String, ByVal FileName As String, Optional ByVal SaveVersion As Boolean = False, Optional ByVal ExtFieldName As String, Optional ByVal ExtFieldValue As Variant, Optional ByVal ExtFilterFieldName As String, Optional ExtFilterValue As Variant) As Boolean"
+        "Function CreateAppFile(ByVal FileID As String, ByVal FileName As String, Optional ByVal ExtFilterFieldName As String, Optional ByVal ExtFilterValue As Variant) As Boolean",
+        "Function SaveAppFile(ByVal FileID As String, ByVal FileName As String, Optional ByVal SaveVersion As Boolean = False, Optional ByVal ExtFieldName As String, Optional ByVal ExtFieldValue As Variant, Optional ByVal ExtFilterFieldName As String, Optional ByVal ExtFilterValue As Variant) As Boolean",
+        "Function GetStoredAppFileVersion(ByVal FileID As String, Optional ByVal ExtFilterFieldName As String, Optional ByVal ExtFilterValue As Variant) As String"
       ]
     },
     {
@@ -2594,7 +2595,7 @@
         "Enum SqlDialect",
         "Function FromDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools",
         "Function Clone(Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools",
-        "Function newInstance(ByVal NewSqlDateFormat As String, ByVal NewSqlBooleanTrueString As String, ByVal NewSqlWildCardString As String) As SqlTools",
+        "Function NewInstance(ByVal NewSqlDateFormat As String, ByVal NewSqlBooleanTrueString As String, ByVal NewSqlWildCardString As String) As SqlTools",
         "Property Get DAO() As SqlTools",
         "Property Get TSql() As SqlTools",
         "Property Get SqlWildCardString() As String",
