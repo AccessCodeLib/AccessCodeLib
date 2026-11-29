@@ -1880,15 +1880,10 @@
       "usedBy": [],
       "replaces": [],
       "sameObjectName": [],
-      "references": [
-        {
-          "name": "stdole",
-          "major": 2,
-          "minor": 0,
-          "guid": "{00020430-0000-0000-C000-000000000046}"
-        }
+      "references": [],
+      "tests": [
+        "_test/com/NetComDomainTests.cls"
       ],
-      "tests": [],
       "examples": [
         "_examples/com/NetComDomain_Example_ShowWinForm_Minimal.bas"
       ],
