@@ -111,9 +111,9 @@ Private Declare Function GetDeviceCaps Lib "gdi32" (ByVal DC As Long, ByVal Inde
 '
 '---------------------------------------------------------------------------------------
 Public Sub SetBackColor(ByVal Hwnd As LongPtr, ByVal Color As Long)
-  
+
    Dim NewBrush As LongPtr
-   
+
    'Create Brush
    NewBrush = CreateSolidBrush(Color)
    'Assign Brush

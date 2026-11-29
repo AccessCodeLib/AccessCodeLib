@@ -60,22 +60,22 @@ End Enum
 '
 '---------------------------------------------------------------------------------------
 Public Function IsNullOrEmpty(ByVal ValueToTest As Variant, Optional ByVal IgnoreSpaces As Boolean = False) As Boolean
-   
+
    Dim TempValue As String
-   
+
    If IsNull(ValueToTest) Then
       IsNullOrEmpty = True
       Exit Function
    End If
-   
+
    TempValue = CStr(ValueToTest)
-   
+
    If IgnoreSpaces Then
       TempValue = Trim$(TempValue)
    End If
-   
+
    IsNullOrEmpty = (Len(TempValue) = 0)
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -97,17 +97,17 @@ Public Function FormatText(ByVal FormatString As String, ParamArray Args() As Va
    Dim Arg As Variant
    Dim Temp As String
    Dim i As Long
-   
+
 #If USELOCALIZATION = 1 Then
    FormatString = L10n.Text(FormatString)
 #End If
-   
+
    Temp = FormatString
    For Each Arg In Args
       Temp = Replace(Temp, "{" & i & "}", CStr(Arg))
       i = i + 1
    Next
-   
+
    FormatText = Temp
 
 End Function
@@ -142,7 +142,7 @@ Public Function FormatX(ByVal Expression As Variant, Optional ByVal FormatString
               Optional ByVal FirstWeekOfYear As VbFirstWeekOfYear = vbFirstJan1) As String
 
    Dim Hours As Long
-   
+
    If Not IsDate(Expression) Then
       If IsNumeric(Expression) Then ' falls Zeitberechnung übergeben wird, ohne auf CDate zu konvertieren
          If InStr(1, Replace(FormatString, "[hh]", "[h]"), "[h]") > 0 Then
@@ -150,7 +150,7 @@ Public Function FormatX(ByVal Expression As Variant, Optional ByVal FormatString
          End If
       End If
    End If
-   
+
    If IsDate(Expression) Then
       If InStr(1, FormatString, "[h", vbTextCompare) > 0 Then
          Hours = Fix(Round(CDate(Expression) * 24, 1))
@@ -163,7 +163,7 @@ Public Function FormatX(ByVal Expression As Variant, Optional ByVal FormatString
          End If
       End If
    End If
-   
+
    FormatX = VBA.Format$(Expression, FormatString, FirstDayOfWeek, FirstWeekOfYear)
 
 End Function
@@ -321,7 +321,7 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Public Function Trim(ByVal Value As String, Optional ByVal TrimType As TrimOption = TrimOption.TrimBoth) As String
-        
+
     Select Case TrimType
         Case TrimOption.TrimBoth
             Trim = VBA.Trim$(Value)
@@ -336,7 +336,7 @@ Public Function Trim(ByVal Value As String, Optional ByVal TrimType As TrimOptio
             Trim = Value
             Exit Function
     End Select
-    
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -403,7 +403,7 @@ Public Function Replicate(ByVal Value As String, ByVal Number As Long) As String
    Dim ValueLen As Long
    Dim TempString As String
    Dim i As Long
-   
+
    If Number = 0 Then
       Replicate = vbNullString
       Exit Function
@@ -411,9 +411,9 @@ Public Function Replicate(ByVal Value As String, ByVal Number As Long) As String
       Replicate = Value
       Exit Function
    End If
-   
+
    ValueLen = Len(Value)
-   
+
    If ValueLen = 0 Then
       Replicate = vbNullString
       Exit Function
@@ -421,13 +421,13 @@ Public Function Replicate(ByVal Value As String, ByVal Number As Long) As String
       Replicate = String$(Number, Value)
       Exit Function
    End If
-   
+
    TempString = String$(Number * ValueLen, Chr(0))
-   
+
    For i = 1 To Number
       Mid$(TempString, (i - 1) * ValueLen + 1, ValueLen) = Value
    Next
-   
+
    Replicate = TempString
-   
+
 End Function

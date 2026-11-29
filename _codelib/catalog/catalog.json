@@ -1872,7 +1872,7 @@
       "path": "com/NetComDomain.cls",
       "name": "NetComDomain",
       "kind": "class",
-      "description": "Creates objects from a .NET COM library without registration (loads the dll into an AppDomain via mscoree)",
+      "description": "Creates objects from a .NET COM library without registration (hosts the .NET 4 CLR, no references needed)",
       "descriptionSource": "tag",
       "predeclaredId": false,
       "uses": [],
@@ -1880,21 +1880,10 @@
       "usedBy": [],
       "replaces": [],
       "sameObjectName": [],
-      "references": [
-        {
-          "name": "mscoree",
-          "major": 2,
-          "minor": 0,
-          "guid": "{5477469E-83B1-11D2-8B49-00A0C9B7C9C4}"
-        },
-        {
-          "name": "mscorlib",
-          "major": 2,
-          "minor": 0,
-          "guid": "{BED7F4EA-1A96-11D2-8F08-00A0C9A6186D}"
-        }
+      "references": [],
+      "tests": [
+        "_test/com/NetComDomainTests.cls"
       ],
-      "tests": [],
       "examples": [
         "_examples/com/NetComDomain_Example_ShowWinForm_Minimal.bas"
       ],

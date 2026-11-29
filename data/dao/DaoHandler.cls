@@ -191,7 +191,7 @@ Public Function Execute(ByVal Query As String, _
     End If
     Me.CurrentDb.Execute Query, Options
     Execute = Me.CurrentDb.RecordsAffected
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -210,7 +210,7 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function ExecuteParamSql(ByVal SqlText As String, _
                            ParamArray QueryParams() As Variant) As Long
- 
+
    Dim qdf As DAO.QueryDef
 
 On Error GoTo HandleErr
@@ -220,24 +220,24 @@ On Error GoTo HandleErr
    Else
       Set qdf = Me.ParamQueryDefSql(SqlText, QueryParams)
    End If
-   
+
    ExecuteParamSql = ExecuteQueryDef(qdf)
 
 On Error GoTo 0
 
    qdf.Close
    Set qdf = Nothing
-   
+
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    If Not (qdf Is Nothing) Then
       qdf.Close
       Set qdf = Nothing
    End If
    Err.Raise Err.Number, "ExecuteParamSQL:" & Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -257,11 +257,11 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function ExecuteQueryDefByName(ByVal QueryName As String, _
                                  ParamArray QueryParams() As Variant) As Long
-   
+
    Dim qdf As DAO.QueryDef
- 
+
 On Error GoTo HandleErr
- 
+
    If IsMissing(QueryParams) Then
       Set qdf = Me.ParamQueryDefByName(QueryName)
    Else
@@ -274,17 +274,17 @@ On Error GoTo 0
 
    qdf.Close
    Set qdf = Nothing
-   
+
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    If Not (qdf Is Nothing) Then
       qdf.Close
       Set qdf = Nothing
    End If
    Err.Raise Err.Number, "ExecuteParamQdfByName:" & Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -304,28 +304,28 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function ExecuteQueryDef(ByVal QdfRef As DAO.QueryDef, _
                        ParamArray QueryParams() As Variant) As Long
- 
+
    Dim QdfParamDefs() As Variant
-   
+
    If Not IsMissing(QueryParams) Then
       QdfParamDefs = GetParamDefArray(QueryParams)
       FillQueryDefParameters QdfRef, QdfParamDefs
    End If
-   
+
    QdfRef.Execute dbFailOnError
-   
+
    ExecuteQueryDef = QdfRef.RecordsAffected
 
 End Function
 
 Private Sub FillQueryDefParameters(ByVal QdfRef As DAO.QueryDef, ByVal QdfParamDefs As Variant)
-   
+
    Dim ParamDefsArraySize As Long
    Dim ParamIndex As Variant
    Dim i As Long
 
    ParamDefsArraySize = UBound(QdfParamDefs, 1)
-   
+
    With QdfRef
       For i = 0 To ParamDefsArraySize
          ParamIndex = QdfParamDefs(i, 0)
@@ -334,7 +334,7 @@ Private Sub FillQueryDefParameters(ByVal QdfRef As DAO.QueryDef, ByVal QdfParamD
          End If
       Next i
    End With
-   
+
 End Sub
 
 '---------------------------------------------------------------------------------------
@@ -356,13 +356,13 @@ Public Function ParamQueryDefByName(ByVal QueryName As String, ParamArray QueryP
 
    Dim qdf As DAO.QueryDef
    Dim QdfParamDefs() As Variant
- 
+
    Set qdf = Me.CurrentDb.QueryDefs(QueryName)
    If Not IsMissing(QueryParams) Then
       QdfParamDefs = GetParamDefArray(QueryParams)
       FillQueryDefParameters qdf, QdfParamDefs
    End If
-   
+
    Set ParamQueryDefByName = qdf
 
 End Function
@@ -392,7 +392,7 @@ Public Function ParamQueryDefSql(ByVal ParamSqlText As String, ParamArray QueryP
       QdfParamDefs = GetParamDefArray(QueryParams)
       FillQueryDefParameters qdf, QdfParamDefs
    End If
-   
+
    Set ParamQueryDefSql = qdf
 
 End Function
@@ -421,7 +421,7 @@ Public Function OpenRecordset(ByVal Source As String, _
    If (RecordsetOptions And dbSeeChanges) = 0 Then
       RecordsetOptions = RecordsetOptions + dbSeeChanges
    End If
-   
+
    ' Replace0WithIsMissing ... so that IsMissing for Variant data type works on original DAO openrecordset
    Set OpenRecordset = Me.CurrentDb.OpenRecordset(Source, _
                                                   Replace0WithIsMissing(RecordsetType), _
@@ -468,29 +468,29 @@ Public Function OpenRecordsetParamSql(ByVal ParamSqlText As String, _
 
    Dim qdf As DAO.QueryDef
    Dim QdfParamDefs As Variant '
-   
+
    QdfParamDefs = GetParamDefArray(QueryParams)
-   
+
 On Error GoTo HandleErr
-   
+
    Set qdf = Me.CurrentDb.CreateQueryDef("", ParamSqlText)
    Set OpenRecordsetParamSql = OpenRecordsetQueryDef(qdf, QdfParamDefs, RecordsetType, Options, LockEdit)
-   
+
 On Error GoTo 0
 
    qdf.Close
    Set qdf = Nothing
-   
+
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    If Not (qdf Is Nothing) Then
       qdf.Close
       Set qdf = Nothing
    End If
    Err.Raise Err.Number, "OpenRecordsetParamSQL:" & Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -531,56 +531,56 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Public Function GetParamDefArray(ParamArray ParamValues() As Variant) As Variant
-   
+
    Dim i As Long
    Dim QdfParamDefs() As Variant
    Dim ArraySize As Long
    Dim ParamValueArray As Variant  ' !!! nicht als Array deklarieren, da sonst ParamValueArray = ParamValueArray(0) fehltschlägt, wenn ParamValueArray(0) ein Array ist
    Dim ArrayDimCnt As Long, SubArrayDimCnt As Long
-   
+
    ArraySize = UBound(ParamValues)
    If ArraySize = -1 Then
       GetParamDefArray = QdfParamDefs 'nicht dimensionierten Array zurückgeben
       Exit Function
    End If
-   
+
    ParamValueArray = ParamValues
    ArrayDimCnt = ArrayDimensionCount(ParamValueArray)
    If ArrayDimCnt = 2 Then
       GetParamDefArray = ParamValues
       Exit Function
    End If
-   
+
    SubArrayDimCnt = ArrayDimensionCount(ParamValueArray(0))
    If SubArrayDimCnt <> -1 Then
-   
+
       Do While SubArrayDimCnt <> -1
-      
+
          ParamValueArray = ParamValueArray(0)
-      
+
          If SubArrayDimCnt = 2 Then  ' !!! /** \todo CHECK SubArrayDimCnt = 2176 .. ist das immer richtig? **/
          'Bereits aufbereiteter 2-dim. Array
                   GetParamDefArray = ParamValueArray
                   Exit Function
          End If
-         
+
          SubArrayDimCnt = ArrayDimensionCount(ParamValueArray(0))
-         
+
       Loop
-      
+
       ArraySize = UBound(ParamValueArray)
-      
+
    End If
-   
+
    ReDim QdfParamDefs(ArraySize, 1)
 
    For i = 0 To ArraySize
       QdfParamDefs(i, 0) = i
       QdfParamDefs(i, 1) = ParamValueArray(i)
    Next
-   
+
    GetParamDefArray = QdfParamDefs
-   
+
 End Function
 
 Private Function ArrayDimensionCount(ByRef ArrayToCheck As Variant) As Integer
@@ -607,17 +607,17 @@ Private Function ArrayDimensionCount(ByRef ArrayToCheck As Variant) As Integer
 '   End If
 '
 '   ArrayDimensionCount = lngCnt
-   
+
    Dim ArraySize As Long
    Dim DimCnt As Long
-   
+
    DimCnt = 0
-   
+
    If Not IsArray(ArrayToCheck) Then
       ArrayDimensionCount = -1
       Exit Function
    End If
-   
+
 On Error Resume Next
 
    Do
@@ -625,13 +625,13 @@ On Error Resume Next
       ArraySize = UBound(ArrayToCheck, DimCnt)
    Loop While Err.Number = 0
    Err.Clear
-   
+
 On Error GoTo 0
-   
+
    DimCnt = DimCnt - 1
-   
+
    ArrayDimensionCount = DimCnt
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -648,33 +648,33 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Public Function GetNamedParamDefArray(ParamArray ParamIndexAndValues() As Variant) As Variant
-   
+
    Dim i As Long
    Dim QdfParamDefs() As Variant
    Dim ArraySize As Long
-   
+
    ArraySize = UBound(ParamIndexAndValues)
    If ArraySize = -1 Then
       GetNamedParamDefArray = QdfParamDefs 'nicht dimensionierten Array zurückgeben
       Exit Function
    End If
-   
+
    'Prüfen, ob immer Paare (Index / Wert) möglich sind
    If (((ArraySize + 1) \ 2) * 2) <> (ArraySize + 1) Then
       Err.Raise vbObjectError, "DaoHandler.GetNamedParamDefArray", "ParamArray muss immer Paare für Parameter-Index und Parameter-Wert enthalten."
    End If
-   
+
    ArraySize = ArraySize \ 2
-   
+
    ReDim QdfParamDefs(ArraySize, 1)
 
    For i = 0 To ArraySize
       QdfParamDefs(i, 0) = ParamIndexAndValues(i * 2)
       QdfParamDefs(i, 1) = ParamIndexAndValues(i * 2 + 1)
    Next
-   
+
    GetNamedParamDefArray = QdfParamDefs
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -704,7 +704,7 @@ Public Function OpenRecordsetQueryDefByName(ByVal QueryName As String, _
    Dim qdf As DAO.QueryDef
 
 On Error GoTo HandleErr
- 
+
    Set qdf = Me.CurrentDb.QueryDefs(QueryName)
    Set OpenRecordsetQueryDefByName = OpenRecordsetQueryDef(qdf, QueryParams, RecordsetType, Options, LockEdit)
 
@@ -712,17 +712,17 @@ On Error GoTo 0
 
    qdf.Close
    Set qdf = Nothing
-   
+
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    If Not (qdf Is Nothing) Then
       qdf.Close
       Set qdf = Nothing
    End If
    Err.Raise Err.Number, "OpenQueryDefRecordsetByName:" & Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -748,7 +748,7 @@ Public Function OpenRecordsetQueryDef(ByVal QdfRef As DAO.QueryDef, _
                              Optional ByVal RecordsetType As DAO.RecordsetTypeEnum, _
                              Optional ByVal RecordsetOptions As DAO.RecordsetOptionEnum, _
                              Optional ByVal LockEdit As DAO.LockTypeEnum) As DAO.Recordset
- 
+
    If Not IsMissing(QueryParams) Then
       FillQueryDefParameters QdfRef, QueryParams
    End If
@@ -796,16 +796,16 @@ On Error GoTo HandleErr
       .Close
    End With
    Set rst = Nothing
-   
+
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    If Not (rst Is Nothing) Then
       rst.Close
       Set rst = Nothing
    End If
-   
+
    Err.Raise Err.Number, "LookupSQL:" & Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
 
 End Function
@@ -852,7 +852,7 @@ Private Function BuildSelectSql(ByVal Expr As String, ByVal Domain As String, Op
          SelectSql = SelectSql & " WHERE " & Criteria
       End If
    End If
-   
+
    BuildSelectSql = SelectSql
 
 End Function
@@ -875,16 +875,16 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function Count(ByVal Expr As String, ByVal Domain As String, Optional ByVal Criteria As Variant, _
              Optional ByVal Distinct As Boolean = False) As Long
-             
+
    If Distinct Then
       If Expr <> "*" Then
          Domain = "(" & BuildSelectSql(Expr, Domain, Criteria, True) & ")"
          Criteria = vbNullString
       End If
    End If
-             
+
    Count = Nz(Me.Lookup("Count(" & Expr & ")", Domain, Criteria), 0)
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -998,7 +998,7 @@ On Error GoTo HandleErr
     Set db = Me.CurrentDb
     db.Execute InsertSQL
     RecordsAffected = db.RecordsAffected
-    
+
     If RecordsAffected = 0 Then
         InsertIdentityReturn = Null 'es wurde kein neuer DS angefügt
         Exit Function
@@ -1014,7 +1014,7 @@ On Error GoTo HandleErr
         .Close
     End With
     Set rst = Nothing
-    
+
 ExitHere:
    Exit Function
 
@@ -1079,13 +1079,13 @@ Private Function InsertRecordValuesArrayReturnFieldValue( _
     Dim FieldNames() As Variant, FieldValues() As Variant
     Dim rst As DAO.Recordset
     Dim ErrNo As Long, ErrDesc As String, ErrSource As String
- 
+
 On Error GoTo HandleErr
 
     lngNum = UBound(FieldsAndValues) - LBound(FieldsAndValues) + 1 'hfArraySize(FieldsAndValues)
     ReDim FieldNames(lngNum \ 2)
     ReDim FieldValues(lngNum \ 2)
-    
+
     anz = 0
     For i = 0 To (lngNum - 2) Step 2
       FieldNames(anz) = FieldsAndValues(i)
@@ -1095,29 +1095,29 @@ On Error GoTo HandleErr
 
     Set rst = Me.OpenRecordset(Source, dbOpenDynaset)
     With rst
-    
+
       .AddNew
       i = 0
       For i = 0 To (anz - 1)
          .Fields(FieldNames(i)) = FieldValues(i)
       Next i
       .Update
-      
+
       If Len(ReturnField & vbNullString) > 0 Then
           .Bookmark = .LastModified
           InsertRecordValuesArrayReturnFieldValue = .Fields(ReturnField)
       Else
           InsertRecordValuesArrayReturnFieldValue = True
       End If
-      
+
       .Close
-      
+
     End With
     Set rst = Nothing
 
 ExitHere:
     Exit Function
-    
+
 ResumeRaiseError:
 On Error GoTo 0
    Err.Raise ErrNo, ErrSource, ErrDesc
@@ -1173,14 +1173,14 @@ Private Function NewRecord_FieldArray(ByVal strSource As String, ByVal ReturnFie
     lngNum = UBound(DataParams) + 1
     ReDim DataFields(lngNum \ 2)
     ReDim DataValues(lngNum \ 2)
-    
+
     anz = 0
     For i = 0 To (lngNum - 2) Step 2
       DataFields(anz) = DataParams(i)
       DataValues(anz) = DataParams(i + 1)
       anz = anz + 1
     Next i
-    
+
     Set rst = Me.OpenRecordset(strSource, dbOpenDynaset)
 
 On Error GoTo HandleErr
@@ -1264,32 +1264,32 @@ On Error GoTo HandleErr
    Dim fCopyVal() As Variant
 
    lngNum = UBound(DataToChange) + 1
-  
+
    anz = 0
    ReDim strCtl((lngNum \ 2) - 1)
    ReDim valCtl((lngNum \ 2) - 1)
-   
+
    For i = 0 To (lngNum - 2) Step 2
      strCtl(anz) = DataToChange(i)
      valCtl(anz) = DataToChange(i + 1)
      anz = anz + 1
    Next i
-  
+
    'Recordsetobjekt öffnen
    Set rst = OpenRecordset(Source, dbOpenDynaset)
-   
+
    If rst.EOF And rst.BOF Then
          rst.Close
          Set rst = Nothing
          CopyRecord_FieldArray = 0
          Exit Function
    End If
-  
+
    With rst
       .MoveLast
       .MoveFirst
       dsAnz = .RecordCount
-      
+
       If LastFieldNumber = 0 Then
           lngLastCopyField = .Fields.Count
       ElseIf LastFieldNumber < 0 Then
@@ -1297,11 +1297,11 @@ On Error GoTo HandleErr
       Else
           lngLastCopyField = LastFieldNumber
       End If
-      
+
       ReDim fCopyVal(dsAnz, lngLastCopyField)
-      
+
       If StartFieldNumber > 1 Then Start = StartFieldNumber - 1 Else Start = 0
-      
+
       'Werte einlesen
       iDS = 0
       While Not .EOF
@@ -1312,7 +1312,7 @@ On Error GoTo HandleErr
           iDS = iDS + 1
       Wend
       .MoveLast
- 
+
       'Werte kopieren
       For iDS = 0 To (dsAnz - 1)
          .AddNew
@@ -1324,18 +1324,18 @@ On Error GoTo HandleErr
          Next i
          .Update
       Next iDS
-       
+
       If Len(ReturnFieldName) > 0 Then
           .Bookmark = .LastModified
           CopyRecord_FieldArray = .Fields(ReturnFieldName).Value
       Else
           CopyRecord_FieldArray = True
       End If
-      
+
       .Close
-      
+
   End With
-  
+
 ExitHere:
     Exit Function
 
@@ -1353,7 +1353,7 @@ On Error Resume Next
     End If
 On Error GoTo 0
    Err.Raise FncErrNr, "DaoHandler.CopyRecord_FieldArray", FncErrDesc
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -1378,20 +1378,20 @@ End Function
 Public Function CopyRecords(ByVal Source As String, _
                             ByVal StartFieldNumber As Long, ByVal LastFieldNumber As Long, _
                             ParamArray DataToChange() As Variant) As Boolean
-    
+
     Dim maxIdx As Long
     Dim vA() As Variant
     Dim i As Long
 
     maxIdx = UBound(DataToChange)
     ReDim vA(maxIdx)
-    
+
     For i = 0 To maxIdx
         vA(i) = DataToChange(i)
     Next i
 
     CopyRecords = CopyRecordsArrayReturnFieldValue(Source, StartFieldNumber, LastFieldNumber, vbNullString, vA)
- 
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -1418,7 +1418,7 @@ Public Function CopyRecordsReturnFieldValue(ByVal Source As String, _
                            ByVal StartFieldNumber As Long, ByVal LastFieldNumber As Long, _
                            ByVal ReturnFieldName As String, _
                            ParamArray DataToChange() As Variant) As Variant
-    
+
     Dim maxIdx As Long
     Dim vA() As Variant
     Dim i As Long
@@ -1444,33 +1444,33 @@ On Error GoTo HandleErr
    Dim lngLastCopyField As Long, dsAnz As Long, Start As Long
    Dim CopyFieldsAndValues() As Variant
    Dim ErrNo As Long, ErrDesc As String, ErrSource As String
-   
+
    lngNum = UBound(UpdateFieldsAndValues) - LBound(UpdateFieldsAndValues) + 1
-  
+
    anz = 0
    ReDim strCtl((lngNum \ 2) - 1)
    ReDim valCtl((lngNum \ 2) - 1)
-  
+
    For i = 0 To (lngNum - 2) Step 2
      strCtl(anz) = UpdateFieldsAndValues(i)
      valCtl(anz) = UpdateFieldsAndValues(i + 1)
      anz = anz + 1
    Next i
-  
+
    Set rst = Me.OpenRecordset(SqlSource, dbOpenDynaset)
-  
+
    If rst.EOF And rst.BOF Then
          rst.Close
          Set rst = Nothing
          CopyRecordsArrayReturnFieldValue = 0
          Exit Function
    End If
-   
+
     With rst
       .MoveLast
       .MoveFirst
       dsAnz = .RecordCount
-      
+
       If LastFeldID = 0 Then
           lngLastCopyField = .Fields.Count
       ElseIf LastFeldID < 0 Then
@@ -1478,11 +1478,11 @@ On Error GoTo HandleErr
       Else
           lngLastCopyField = LastFeldID
       End If
-      
+
       ReDim CopyFieldsAndValues(dsAnz, lngLastCopyField)
-      
+
       If StartFeldID > 1 Then Start = StartFeldID - 1 Else Start = 0
-      
+
       'Read values
       iDS = 0
       While Not .EOF
@@ -1495,7 +1495,7 @@ On Error GoTo HandleErr
           iDS = iDS + 1
       Wend
       .MoveLast
-   
+
       'Copy values
       For iDS = 0 To (dsAnz - 1)
           .AddNew
@@ -1509,7 +1509,7 @@ On Error GoTo HandleErr
           Next i
           .Update
       Next iDS
-      
+
       If Len(ReturnField & vbNullString) > 0 Then
           .Bookmark = .LastModified
           CopyRecordsArrayReturnFieldValue = .Fields(ReturnField)
@@ -1518,11 +1518,11 @@ On Error GoTo HandleErr
       End If
       .Close
    End With
-  
+
 ExitHere:
     Set rst = Nothing
     Exit Function
-    
+
 ResumeRaiseError:
 On Error GoTo 0
    Err.Raise ErrNo, ErrSource, ErrDesc

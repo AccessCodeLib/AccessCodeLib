@@ -81,17 +81,17 @@ Private Declare Function LoadImage Lib "user32" Alias "LoadImageA" ( _
 '
 '---------------------------------------------------------------------------------------
 Public Sub SetFormIconFromFile(ByRef FormRef As Access.Form, ByVal IconFilePath As String)
-   
+
 On Error Resume Next ' ... Error message would only interfere with this "unimportant" function
-  
+
    Const ICONPIXELSIZE As Long = 16
-   
+
    Dim ImageHandle As Long
-   
+
    ImageHandle = LoadImage(0, IconFilePath, IMAGE_ICON, _
                            ICONPIXELSIZE, ICONPIXELSIZE, LR_LOADFROMFILE)
    If ImageHandle <> 0 Then
       SendMessage FormRef.Hwnd, WM_MSG_SETICON, WM_PARAM_ICON_SMALL, ByVal ImageHandle
    End If
-   
+
 End Sub

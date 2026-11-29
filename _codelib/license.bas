@@ -53,9 +53,9 @@ Option Compare Text
 Option Explicit
 
 Public Function GetAccessCodeLibLicense() As String
-   
+
 On Error Resume Next
-   
+
    GetAccessCodeLibLicense = _
       "Copyright (c) access-codelib.net" & vbNewLine & _
       "All rights reserved." & vbNewLine & vbNewLine & _
