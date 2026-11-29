@@ -122,13 +122,13 @@ Public Sub DisposeCurrentApplicationHandler()
    Dim CheckCnt As Long, MaxCnt As Long
 
 On Error Resume Next
-   
+
    If Not m_ApplicationHandler Is Nothing Then
       m_ApplicationHandler.Dispose
    End If
-   
+
    Set m_ApplicationHandler = Nothing
-   
+
 End Sub
 
 

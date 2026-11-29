@@ -53,7 +53,7 @@ Private Const SQL_DEFAULT_BOOLTRUESTRING As String = "" ' "" => SqlBooleanTrueSt
                                                         ' Enter value to disable (e.g. "True or 1")
 Private Const SQL_DEFAULT_WILDCARD As String = "%"      ' % = default value,
                                                         ' set required variations via SqlWildCardString
-                                                   
+
 Private Const SqlAndConcatString As String = " And "
 Private Const SqlOrConcatString As String = " Or "
 
@@ -133,7 +133,7 @@ Public Function FromDialect(ByVal UseDialect As SqlDialect, _
                      Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools
 
    Dim NewSlqToolsInstance As SqlTools
-   
+
    Select Case UseDialect
       Case SqlDialect.SQL_DAO
          Set NewSlqToolsInstance = Me.DAO
@@ -202,7 +202,7 @@ End Function
 Public Function NewInstance(ByVal NewSqlDateFormat As String, _
                             ByVal NewSqlBooleanTrueString As String, _
                             ByVal NewSqlWildCardString As String) As SqlTools
-   
+
    Dim NewInst As SqlTools
 
    Set NewInst = New SqlTools
@@ -233,9 +233,9 @@ Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
                      Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
                      Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
                      Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD)
-                           
+
    Dim SqlFormat As SqlFormatSettings
-   
+
    Select Case UseDialect
       Case SqlDialect.SQL_DAO
          SqlFormat = DaoSqlFormat
@@ -250,7 +250,7 @@ Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
    If Len(NewSqlWildCardString) > 0 Then SqlFormat.SqlWildCardString = NewSqlWildCardString
 
    InitSqlFormat SqlFormat.SqlDateFormat, SqlFormat.SqlBooleanTrueString, SqlFormat.SqlWildCardString
-                           
+
 
 End Sub
 
@@ -270,7 +270,7 @@ End Sub
 Friend Sub InitSqlFormat(ByVal SqlDateFormat As String, _
                            ByVal SqlBooleanTrueString As String, _
                            ByVal SqlWildCardString As String)
-                           
+
    Me.SqlDateFormat = SqlDateFormat
    Me.SqlBooleanTrueString = SqlBooleanTrueString
    Me.SqlWildCardString = SqlWildCardString
@@ -296,11 +296,11 @@ End Property
 Private Property Get DaoSqlFormat() As SqlFormatSettings
 
    Dim SqlFormat As SqlFormatSettings
-   
+
    SqlFormat.SqlDateFormat = "\#yyyy-mm-dd hh:nn:ss\#"
    SqlFormat.SqlBooleanTrueString = "True"
    SqlFormat.SqlWildCardString = "*"
-   
+
    DaoSqlFormat = SqlFormat
 
 End Property
@@ -321,11 +321,11 @@ End Property
 Private Property Get TSqlSqlFormat() As SqlFormatSettings
 
    Dim SqlFormat As SqlFormatSettings
-   
+
    SqlFormat.SqlDateFormat = "'yyyymmdd hh:nn:ss'"
    SqlFormat.SqlBooleanTrueString = "1"
    SqlFormat.SqlWildCardString = "%"
-   
+
    TSqlSqlFormat = SqlFormat
 
 End Property
@@ -421,31 +421,31 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
    Dim FilterValueString As String
    Dim OperatorString As String
    Dim Criteria As String
-   
+
    If (RelationalOperator And [_IgnoreAll]) = [_IgnoreAll] Then
       Exit Function
    End If
-   
+
    If IsMissing(IgnoreValue) Then
       If Not DisableIgnoreNullValue Then
          DisableIgnoreNullValue = True
       End If
       IgnoreValue = Null
    End If
-   
+
    ' Special cases (part 1):
    If Not IsArray(FilterValue) Then
-   
+
       If FilterValue = "{NULL}" Or FilterValue = "{LEER}" Or FilterValue = "{EMPTY}" Then
          FilterValue = Null
          DisableIgnoreNullValue = True
       End If
-      
+
       If FilterValue2 = "{NULL}" Or FilterValue2 = "{LEER}" Or FilterValue2 = "{EMPTY}" Then
          FilterValue2 = Null
          DisableIgnoreNullValue = True
       End If
-      
+
       If (RelationalOperator And SQL_AllowSqlDirect) = SQL_AllowSqlDirect Then
          If FilterValue Like "{*@*}" Then ' Idee von Ulrich: Anwender schreibt SQL-Ausdruck
             Criteria = Replace(Mid(FilterValue, 2, Len(FilterValue) - 2), "@", FieldName)
@@ -456,40 +456,40 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
             Exit Function
          End If
       End If
-      
+
    End If
-   
+
    If NullFilterOrEmptyFilter(FieldName, FieldDataType, RelationalOperator, Nz(FilterValue, FilterValue2), IgnoreValue, Criteria, DisableIgnoreNullValue) Then
       BuildCriteria = Criteria
       Exit Function
    End If
-   
+
    If TryBuildSplitToArrayCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
       BuildCriteria = Criteria
       Exit Function
    End If
-   
+
    'Special cases (part 2):
    If Not IsArray(FilterValue) Then
-     
+
       If FieldDataType = SQL_Numeric Or FieldDataType = SQL_Date Then
-      
+
          If FilterValue = "*" And RelationalOperator = SQL_Equal Then
             BuildCriteria = BuildCriteria(FieldName, FieldDataType, SQL_Not, Null, Null, 0, True)
             Exit Function
          End If
-         
+
          If IsNull(FilterValue2) Then
             If TryBuildNumericSpecialCasesCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, DisableIgnoreNullValue, Criteria) Then
                BuildCriteria = Criteria
                Exit Function
             End If
          End If
-         
+
          ConfigNumericSpecials RelationalOperator, FilterValue, FilterValue2
-         
+
       End If
-      
+
    End If
 
    If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
@@ -508,7 +508,7 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
    End If
 
    If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
-      
+
       If SqlWildCardString <> "*" Then
          If InStr(1, FilterValue, "*") > 0 Then
             FilterValue = Replace(FilterValue, "[*]", "@@@|||STAR|||@@@")
@@ -516,7 +516,7 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
             FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "*")
          End If
       End If
-      
+
       If ((RelationalOperator And SQL_Add_WildCardPrefix) = 0) _
              And ((RelationalOperator And SQL_Add_WildCardSuffix) = 0) Then
 
@@ -528,10 +528,10 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
          Else
             FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "[" & SqlWildCardString & "]")
          End If
-         
+
       End If
-      
-      
+
+
    End If
 
    If (RelationalOperator And SQL_Add_WildCardSuffix) = SQL_Add_WildCardSuffix Then
@@ -557,7 +557,7 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
       BuildCriteria = FieldName & OperatorString & FilterValueString
       Exit Function
    End If
-   
+
    OperatorString = GetRelationalOperatorString(RelationalOperator)
 
    Criteria = FieldName & " " & OperatorString & " " & FilterValueString
@@ -590,7 +590,7 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function ConvertToSqlText(ByVal Value As Variant, _
                                  ByVal FieldDataType As SqlFieldDataType) As String
-                     
+
    Select Case FieldDataType
       Case SqlFieldDataType.SQL_Text
          ConvertToSqlText = TextToSqlText(Value)
@@ -603,7 +603,7 @@ Public Function ConvertToSqlText(ByVal Value As Variant, _
       Case Else
          Err.Raise vbObjectError, "SqlTools.ConvertToSqlText", "FieldDataType '" & FieldDataType & "' not supported"
    End Select
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -628,19 +628,19 @@ End Function
 Public Function TextToSqlText(ByVal Value As Variant, _
                      Optional ByVal Delimiter As String = SQL_DEFAULT_TEXTDELIMITER, _
                      Optional ByVal WithoutLeftRightDelim As Boolean = False) As String
-   
+
    Dim Result As String
-   
+
    If IsNull(Value) Then
       TextToSqlText = ResultTextIfNull
       Exit Function
    End If
-   
+
    Result = Replace$(Value, Delimiter, Delimiter & Delimiter)
    If Not WithoutLeftRightDelim Then
       Result = Delimiter & Result & Delimiter
    End If
-   
+
    TextToSqlText = Result
 
 End Function
@@ -666,7 +666,7 @@ Public Function DateToSqlText(ByVal Value As Variant, _
       DateToSqlText = ResultTextIfNull
       Exit Function
    End If
-   
+
    If Not IsDate(Value) Then
       Err.Raise vbObjectError, "SqlTools.DateToSqlText", "Der Wert '" & Value & "' vom Parameter Value ist kein Datumswert!"
    End If
@@ -677,7 +677,7 @@ Public Function DateToSqlText(ByVal Value As Variant, _
          Err.Raise SqlToolsErrorNumbers.ERRNR_NOCONFIG, "DateToSqlText", "date format is not defined"
       End If
    End If
-   
+
    DateToSqlText = VBA.Format$(Value, FormatString)
 
 End Function
@@ -706,26 +706,26 @@ Public Function NumberToSqlText(ByVal Value As Variant) As String
       NumberToSqlText = ResultTextIfNull
       Exit Function
    End If
-   
+
    Value = ConvertToNumeric(Value)
-   
+
    Result = Trim$(Str$(Value))
    If Left(Result, 1) = "." Then
       Result = "0" & Result
    End If
-   
+
    NumberToSqlText = Result
-   
+
 End Function
 
 Friend Function ConvertToNumeric(ByVal Value As Variant) As Variant
-   
+
    Const CheckNumber As Double = 1.23
-   
+
    Dim CheckText As String
    Dim DecimalSeparatorToReplace As String
    Dim NewDecimalSeparator As String
-   
+
    If IsNull(Value) Then
       ConvertToNumeric = Null
       Exit Function
@@ -733,7 +733,7 @@ Friend Function ConvertToNumeric(ByVal Value As Variant) As Variant
       ConvertToNumeric = Null
       Exit Function
    End If
-   
+
    CheckText = CStr(CheckNumber)
    If InStr(1, CheckText, ",") > 0 Then
       DecimalSeparatorToReplace = "."
@@ -742,16 +742,16 @@ Friend Function ConvertToNumeric(ByVal Value As Variant) As Variant
       DecimalSeparatorToReplace = ","
       NewDecimalSeparator = "."
    End If
-   
+
    If InStr(1, Value, DecimalSeparatorToReplace) > 0 Then
        Value = Replace(Value, DecimalSeparatorToReplace, NewDecimalSeparator)
        Do While Value Like "*" & NewDecimalSeparator & "*" & NewDecimalSeparator & "*"
           Value = Replace(Value, NewDecimalSeparator, vbNullString, 1, 1)
        Loop
     End If
-   
+
    ConvertToNumeric = CDbl(Value)
-   
+
 End Function
 
 '---------------------------------------------------------------------------------------
@@ -787,7 +787,7 @@ Public Function BooleanToSqlText(ByVal Value As Variant, _
    Else
       BooleanToSqlText = "0"
    End If
-   
+
 End Function
 
 Private Function ConfigNumericSpecials( _
@@ -802,7 +802,7 @@ Private Function ConfigNumericSpecials( _
       RelationalOperator = RelationalOperator Or SQL_LessThan
       FilterValue = Mid(FilterValue, 2)
    End If
-   
+
    If Left(FilterValue, 1) = ">" Then
       If ((RelationalOperator And SQL_Equal) = SQL_Equal) Then
          RelationalOperator = RelationalOperator - SQL_Equal
@@ -815,7 +815,7 @@ Private Function ConfigNumericSpecials( _
       RelationalOperator = RelationalOperator Or SQL_Equal
       FilterValue = Mid(FilterValue, 2)
    End If
-   
+
    If Right(FilterValue, 1) = "*" Then
       RelationalOperator = RelationalOperator Or SQL_Add_WildCardSuffix
    ElseIf Right(FilterValue2, 1) = "*" Then
@@ -825,7 +825,7 @@ Private Function ConfigNumericSpecials( _
 End Function
 
 Private Function GetNextDigitNumber(ByVal NumValue As Variant, Optional AddToAbsoluteValue As Boolean = False) As Double
-   
+
    Dim TestString As String
    Dim DecSignPos As Long
    Dim Digits As Long
@@ -833,18 +833,18 @@ Private Function GetNextDigitNumber(ByVal NumValue As Variant, Optional AddToAbs
 
    Const AdditionalDecDigit As String = "1"
    Const AdditionalDecDigitKorr As Double = 0.1
-   
+
    TestString = Trim(CStr(ConvertToNumeric(Replace(CStr(NumValue), "*", AdditionalDecDigit))))
-   
+
    If Left(TestString, 1) = "-" And (Not AddToAbsoluteValue) Then
       GetNextDigitNumber = CDbl(Replace(CStr(NumValue), "*", vbNullString))
       Exit Function
    End If
-   
+
    If Left(TestString, 1) = "-" Then
       IsNegativ = True
    End If
-   
+
    DecSignPos = InStrRev(TestString, DecimalMarker)
    If DecSignPos = 0 Then ' next integer
       If AddToAbsoluteValue And IsNegativ Then
@@ -854,31 +854,31 @@ Private Function GetNextDigitNumber(ByVal NumValue As Variant, Optional AddToAbs
       End If
       Exit Function
    End If
-   
+
    Digits = Len(TestString) - DecSignPos - 1
-   
+
    If Left(TestString, 1) = "-" Then
       IsNegativ = True
    End If
-   
+
    If AddToAbsoluteValue And IsNegativ Then
       GetNextDigitNumber = CDbl(TestString) + AdditionalDecDigitKorr / 10 ^ Digits - AdditionalDecDigitKorr / 10 ^ (Digits - 1)
    Else
       GetNextDigitNumber = CDbl(TestString) + (1 - AdditionalDecDigitKorr) / 10 ^ Digits
    End If
-   
+
 End Function
 
 Private Property Get DecimalMarker() As String
 
    Static DecChar As String
    Dim CheckString As String
-   
+
    If Len(DecChar) = 0 Then
       CheckString = Trim(CStr(1.2))
       DecChar = Mid(CheckString, 2, 1)
    End If
-   
+
    DecimalMarker = DecChar
 
 End Property
@@ -886,17 +886,17 @@ End Property
 Private Function CharTrim(ByVal ValueToTrim As String, ByVal TrimChar As String) As String
 
    Dim TrimString As String
-   
+
    TrimString = " " & TrimChar
    Do While InStr(1, ValueToTrim, TrimString)
       ValueToTrim = Replace(ValueToTrim, TrimString, TrimChar)
    Loop
-   
+
    TrimString = TrimChar & " "
    Do While InStr(1, ValueToTrim, TrimString)
       ValueToTrim = Replace(ValueToTrim, TrimString, TrimChar)
    Loop
-   
+
    CharTrim = ValueToTrim
 
 End Function
@@ -905,7 +905,7 @@ Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelat
 
    Dim OperatorString As String
    Dim op As SqlRelationalOperators
-   
+
    If (RelationalOperator And SQL_In) = SQL_In Then
       OperatorString = OperatorString & "In"
       If (RelationalOperator And SQL_Not) = SQL_Not Then
@@ -914,11 +914,11 @@ Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelat
       GetRelationalOperatorString = OperatorString
       Exit Function
    End If
-   
+
    If (RelationalOperator And SQL_Not) = SQL_Not Then
-      
+
       op = RelationalOperator Xor SQL_Not
-      
+
       If op = SqlRelationalOperators.SQL_Equal Then ' => "=" zu "<>" .. check for Null required?
          RelationalOperator = SQL_LessThan + SQL_GreaterThan
       ElseIf op = SQL_GreaterThan + SQL_LessThan Then ' => "<>" zu "=" .. check for Null required?
@@ -944,7 +944,7 @@ Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelat
    If (RelationalOperator And SQL_LessThan) = SQL_LessThan Then
       OperatorString = OperatorString & "<"
    End If
-   
+
    If (RelationalOperator And SQL_GreaterThan) = SQL_GreaterThan Then
       OperatorString = OperatorString & ">"
    End If
@@ -1031,13 +1031,13 @@ Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, 
 
    Dim CriteriaBuild As Boolean
    Dim TempArr() As String
-   
+
    Const FilterValue2 As Variant = Null
 
    If VarType(FilterValue) = vbString Then
       FilterValue = Trim(FilterValue)
    End If
-   
+
    If FilterValue Like "[0-9]*..*[0-9]*" Or FilterValue Like "[+-][0-9]*..*[0-9]*" Then
       TempArr = Split(FilterValue, "..")
       Criteria = BuildCriteria(FieldName, FieldDataType, SQL_Between, Trim(TempArr(0)), Trim(TempArr(1)), IgnoreValue, DisableIgnoreNullValue)
@@ -1051,7 +1051,7 @@ Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, 
       FilterValue = Replace(FilterValue, "--", "-{M}")
       FilterValue = Replace(FilterValue, "-", "..")
       FilterValue = Replace(FilterValue, "{M}", "-")
-      
+
       TempArr = Split(FilterValue, "..")
       Criteria = BuildCriteria(FieldName, FieldDataType, SQL_Between, Trim(TempArr(0)), Trim(TempArr(1)), IgnoreValue, DisableIgnoreNullValue)
       CriteriaBuild = True
@@ -1061,7 +1061,7 @@ Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, 
          CriteriaBuild = True
       End If
    End If
-   
+
    TryBuildNumericSpecialCasesCriteria = CriteriaBuild
 
 End Function
@@ -1072,22 +1072,22 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
                                        ByRef FilterValue As Variant, _
                                        ByRef IgnoreValue As Variant, _
                                        ByRef Criteria As String) As Boolean
-                              
+
    Dim ValueSplitted As Boolean
    Dim CriteriaConcatString As String
-                           
+
    If (RelationalOperator And SQL_SplitValueToArray) = SQL_SplitValueToArray Then
-      
+
       RelationalOperator = RelationalOperator Xor SQL_SplitValueToArray
-      
+
       If InStr(1, FilterValue, SqlOrConcatString, vbTextCompare) > 0 Then
          FilterValue = Replace(FilterValue, SqlOrConcatString, ";")
       End If
-      
+
       If InStr(1, FilterValue, SqlAndConcatString, vbTextCompare) > 0 Then
          FilterValue = Replace(FilterValue, SqlAndConcatString, "+")
       End If
-      
+
       If InStr(1, FilterValue, ";") > 0 Then
          If InStr(1, FilterValue, "+") > 0 Then
             RelationalOperator = RelationalOperator Or SQL_SplitValueToArray
@@ -1101,19 +1101,19 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
          ValueSplitted = True
       End If
    End If
-   
+
    If ValueSplitted Then
-   
+
       If CriteriaConcatString = SqlOrConcatString Then
       If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
          Exit Function
       End If
       End If
-   
+
       TryBuildSplitToArrayCriteria = TryBuildArrayCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria, CriteriaConcatString)
-   
+
    End If
-   
+
 End Function
 
 
@@ -1125,9 +1125,9 @@ Private Function TryBuildArrayCriteria(ByRef FieldName As String, ByVal FieldDat
                               Optional ByVal CriteriaConcatString As String = SqlOrConcatString) As Boolean
    Dim itm As Variant
    Dim ItmCriteria As String
-   
+
    Dim arrFilterValue() As Variant
-   
+
    If Not IsArray(FilterValue) Then
       Exit Function
    End If
@@ -1182,7 +1182,7 @@ Private Function TryBuildInCriteria(ByRef FieldName As String, ByVal FieldDataTy
    End If
 
    If Len(FilterValueString) > 0 Then
-   
+
       If RemoveNullFromInValueString(FilterValueString) Then
          Criteria = FieldName & " Is Null"
          If Len(FilterValueString) > 0 Then
@@ -1191,7 +1191,7 @@ Private Function TryBuildInCriteria(ByRef FieldName As String, ByVal FieldDataTy
       Else
          Criteria = FieldName & OperatorString & "(" & FilterValueString & ")"
       End If
-    
+
    End If
 
    TryBuildInCriteria = True
@@ -1204,15 +1204,15 @@ Private Function TryBuildBetweenCriteria(ByRef FieldName As String, ByVal FieldD
                                          ByRef FilterValue2 As Variant, _
                                          ByRef IgnoreValue As Variant, _
                                          ByRef Criteria As String) As Boolean
-   
+
    Dim Criteria1 As String
    Dim Criteria2 As String
-   
+
    If (RelationalOperator And SQL_Between) = False Then
       TryBuildBetweenCriteria = False
       Exit Function
    End If
-   
+
    If (RelationalOperator And SQL_Not) = SQL_Not Then 'Reverse condition
       Criteria1 = BuildCriteria(FieldName, FieldDataType, SQL_LessThan, FilterValue, , IgnoreValue, False)
       Criteria2 = BuildCriteria(FieldName, FieldDataType, SQL_GreaterThan, FilterValue2, , IgnoreValue, False)
@@ -1220,7 +1220,7 @@ Private Function TryBuildBetweenCriteria(ByRef FieldName As String, ByVal FieldD
       TryBuildBetweenCriteria = True
       Exit Function
    End If
-   
+
    If FieldDataType = SQL_Numeric Then
       If FilterValue2 Like "<=*" Then 'cut away
          FilterValue2 = Mid(FilterValue2, 3)
@@ -1273,7 +1273,7 @@ Private Function NullFilterOrEmptyFilter(ByVal FieldName As String, ByVal FieldD
                                          ByVal Value As Variant, ByVal IgnoreValue As Variant, _
                                          ByRef NullFilterString As String, _
                                 Optional ByVal DisableIgnoreNullValue As Boolean = False) As Boolean
-   
+
    If IsObject(IgnoreValue) Then
    If IgnoreValue Is Nothing Then
       If IsNull(Value) Then
@@ -1289,7 +1289,7 @@ Private Function NullFilterOrEmptyFilter(ByVal FieldName As String, ByVal FieldD
       Exit Function
    End If
    End If
-   
+
    If IsNull(Value) Then
       If DisableIgnoreNullValue Then
          NullFilterString = FieldName & " Is Null"
@@ -1319,7 +1319,7 @@ On Error Resume Next
    Else
       NullFilterOrEmptyFilter = ValuesAreEqual(FieldDataType, Value, IgnoreValue)
    End If
-   
+
    If (RelationalOperator And SQL_Not) = SQL_Not Then
          NullFilterString = Replace(NullFilterString, "Is Null", "Is Not Null")
    End If
@@ -1327,7 +1327,7 @@ On Error Resume Next
 End Function
 
 Private Function ValuesAreEqual(ByVal FieldDataType As SqlFieldDataType, ByVal Value As Variant, ByVal Value2 As Variant) As Boolean
-   
+
    If IsArray(Value2) Then
       ValuesAreEqual = ArrayContains(FieldDataType, Value2, Value)
    ElseIf IsNull(Value) Then
@@ -1352,7 +1352,7 @@ Private Function ValuesAreEqual(ByVal FieldDataType As SqlFieldDataType, ByVal V
 End Function
 
 Private Function ArrayContains(ByVal FieldDataType As SqlFieldDataType, ByVal ArrayToCheck As Variant, ByVal SearchValue As Variant) As Boolean
-   
+
    Dim i As Long
 
    If IsNull(SearchValue) Then
@@ -1372,7 +1372,7 @@ Private Function ArrayContains(ByVal FieldDataType As SqlFieldDataType, ByVal Ar
 End Function
 
 Private Function ArrayContainsNull(ByVal ArrayToCheck As Variant) As Boolean
-   
+
    Dim i As Long
 
    For i = LBound(ArrayToCheck) To UBound(ArrayToCheck)
@@ -1388,7 +1388,7 @@ End Function
 
 Private Function GetValueArrayString(ByVal Value As Variant, ByVal FieldDataType As SqlFieldDataType, _
                                      ByVal Delimiter As String, ByVal IgnoreValue As Variant) As String
-   
+
    Dim i As Long
    Dim s As String
 
@@ -1417,22 +1417,22 @@ Private Function RemoveNullFromInValueString(ByRef ValueString As String) As Boo
 
    Const NullCheckString As String = ",Null,"
    Dim TestString As String
-   
+
    TestString = "," & ValueString & ","
 
    If Not (InStr(1, TestString, NullCheckString) > 0) Then
       RemoveNullFromInValueString = False
       Exit Function
    End If
-   
+
    TestString = Replace(TestString, NullCheckString, ",")
-   
+
    If Len(TestString) > 1 Then
       ValueString = Mid(TestString, 2, Len(TestString) - 2)
    Else
       ValueString = vbNullString
    End If
-   
+
    RemoveNullFromInValueString = True
 
 End Function

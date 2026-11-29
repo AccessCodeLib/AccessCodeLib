@@ -90,7 +90,7 @@ Public Sub Add(ByVal ExtensionRef As Object)
 End Sub
 
 Public Sub Dispose()
-   
+
    Dim MaxCnt As Long
    Dim CheckCnt As Long
 

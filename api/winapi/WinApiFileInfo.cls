@@ -142,38 +142,38 @@ Private Function GetVersion(ByVal FilePath As String, _
     GetVersion = False
     Exit Function
   End If
-  
+
   ReDim BufferString(Size)
   Ret = GetFileVersionInfo(FilePath, 0&, Size, BufferString(0))
   If Ret = 0 Then
     GetVersion = False
     Exit Function
   End If
-  
+
   Ret = VerQueryValue(BufferString(0), "\", VerPointer, VerBufLen)
   If Ret = 0 Then
     GetVersion = False
     Exit Function
   End If
-  
+
   Call MoveMemory(FileInfo, VerPointer, Len(FileInfo))
-  
+
   With FileInfo
-  
+
     GetFileInfo.FileVersion = _
       Trim$(Str$((.dwFileVersionMS And &HFFFF0000) \ &H10000)) & "." & _
       Trim$(Str$(.dwFileVersionMS And &HFFFF&)) & "." & _
       Trim$(Str$((.dwFileVersionLS And &HFFFF0000) \ &H10000)) & "." & _
       Trim$(Str$(.dwFileVersionLS And &HFFFF&))
-    
+
     GetFileInfo.ProductVersion = _
       Trim$(Str$((.dwProductVersionMS And &HFFFF0000) \ &H10000)) & "." & _
       Trim$(Str$(.dwProductVersionMS And &HFFFF&)) & "." & _
       Trim$(Str$((.dwProductVersionLS And &HFFFF0000) \ &H10000)) & "." & _
       Trim$(Str$(.dwProductVersionLS And &HFFFF&))
-      
+
   End With
-  
+
   GetVersion = True
 
 End Function

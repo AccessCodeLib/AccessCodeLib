@@ -134,14 +134,14 @@ Private Declare PtrSafe Function GetWindowRect _
          ByVal Hwnd As LongPtr, _
          ByRef lpRect As Rect _
       ) As LongPtr
-      
+
 Private Declare PtrSafe Function SetMenuDefaultItem _
       Lib "user32" ( _
          ByVal hMenu As LongPtr, _
          ByVal uItem As LongPtr, _
          ByVal fByPos As LongPtr _
       ) As LongPtr
-      
+
 #Else
 
 Private m_Helper As Long 'Auxiliary window handle
@@ -225,7 +225,7 @@ Private Declare Function GetWindowRect _
          ByVal Hwnd As Long, _
          ByRef lpRect As RECT _
       ) As Long
-      
+
 Private Declare Function SetMenuDefaultItem _
       Lib "user32" ( _
          ByVal hMenu As Long, _
@@ -234,7 +234,7 @@ Private Declare Function SetMenuDefaultItem _
       ) As Long
 
 #End If
-      
+
 'Message
 Private Const WM_COMMAND As Long = &H111
 Private Const WM_MOUSELEAVE As Long = &H2A3
@@ -318,7 +318,7 @@ Public Property Get MenuControl() As Access.Control
 End Property
 
 Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
-   
+
 #If VBA7 Then
    Dim lngSectionHwnd As LongPtr
 #Else
@@ -327,7 +327,7 @@ Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
    Dim ParentObj As Object
 
    Set m_MenuControl = MnuCtl
-   
+
    Set ParentObj = m_MenuControl.Parent
    If TypeOf ParentObj Is Access.Page Then
       Set ParentObj = ParentObj.Parent.Parent
@@ -335,7 +335,7 @@ Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
    If m_AccessForm Is Nothing Then
       Set m_AccessForm = ParentObj
    End If
-   
+
    Select Case m_Section
       Case 0 'Detailbereich
          lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.Hwnd)
@@ -347,11 +347,11 @@ Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
          lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.Hwnd)
    End Select
    Set ParentObj = Nothing
-   
+
    'DoCmd.Restore '??? wozu ???
    'Hilfsfenster am Ursprung des Detailbereichs erstellen zur Positionsbestimmung
    'wenn das Formular gescrollt wird
-   
+
    m_Helper = CreateWindowEx(0, _
                      "Static", _
                      "Helper", _
@@ -393,10 +393,10 @@ Public Sub AddMenuItem(ByVal MenuItemNumber As Long, ByVal ItemText As String, _
               Optional ByVal ItemType As MenuItemStyle = MF_STRING, _
               Optional ByVal SubMenu As Long = 0, _
               Optional ByVal DefaultItem As Boolean = False)
-              
+
    m_ItemCnt = m_ItemCnt + 1
    ReDim Preserve m_MenuItems(m_ItemCnt)
-   
+
    With m_MenuItems(m_ItemCnt)
       .ItemNumber = MenuItemNumber
       .ItemText = ItemText
@@ -439,19 +439,19 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
    Dim ButtonTop As Long
    Dim XPos As Long
    Dim YPos As Long
-   
+
    Dim ParentObj As Object
    Dim AccFormRect As Rect
 
    'Otherwise, nothing is displayed when ENTER is pressed:
    DoEvents
-   
+
    'Create empty menu
    MenuHwnd = CreatePopupMenu
-   
+
    'Add entries
    Dim i As Long
-   
+
    For i = 1 To m_ItemCnt
       With m_MenuItems(i)
          If .SubMenu > 0 Then
@@ -467,17 +467,17 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
          Else
             AppendMenu MenuHwnd, .ItemType, .ItemNumber, .ItemText
          End If
-      
+
          If .DefaultItem Then SetMenuDefaultItem MenuHwnd, .ItemNumber - 1, &H400&
-      
+
       End With
-      
+
    Next i
 
    'Determine position
    '- Auxiliary window (~section window) absolute
    GetWindowRect m_Helper, RcHelper
-   
+
    If m_MenuControl Is Nothing Then
       GetWindowRect m_AccessForm.Hwnd, AccFormRect
       ButtonLeft = LayoutTools.GetPixelFromTwips(X) + AccFormRect.Left
@@ -490,9 +490,9 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
    '- calc with each other
    XPos = RcHelper.Left + ButtonLeft - 1
    YPos = RcHelper.Top + ButtonTop
-   
+
    'Show menu
-   
+
    If m_MenuControl Is Nothing Then
       Set ParentObj = m_AccessForm
    Else
@@ -501,25 +501,25 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
          Set ParentObj = ParentObj.Parent.Parent
       End If
    End If
-   
+
    TrackPopupMenu MenuHwnd, TPM_BOTTOMALIGN, XPos, YPos, _
                ByVal 0&, ParentObj.Hwnd, ByVal 0&
-   
+
    'Message-Loop (Attention: for normal forms Application.hWndAccessApp, for POPUPS Form.Hwnd)
-   
+
    If m_AccessForm.PopUp = True Then
       Hwnd = m_AccessForm.Hwnd
    Else
       Hwnd = Application.hWndAccessApp
    End If
-   
+
    Dim RepeatGetMessage As Boolean
    Do ' Security sleep in case there are problems with windows message. (WM_MOUSELEAVE]
       RepeatGetMessage = False
       GetMessage Message, Hwnd, ByVal 0&, ByVal 0&
       TranslateMessage Message
       DispatchMessage Message
-      
+
       'Evaluate message
       If Message.Message = WM_COMMAND Then
          OpenMenu = Message.wParam
@@ -529,7 +529,7 @@ Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Sin
          OpenMenu = 0
       End If
    Loop While RepeatGetMessage
-   
+
    'Destroy menu
    DestroyMenu MenuHwnd
 

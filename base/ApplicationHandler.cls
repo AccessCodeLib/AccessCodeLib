@@ -68,12 +68,12 @@ Private Const SYSCOLOR_COLOR_APPWORKSPACE As Long = 12
 Private Declare PtrSafe Function FindWindowEx Lib "user32.dll" Alias "FindWindowExA" ( _
        ByVal HWnd1 As Long, ByVal HWnd2 As Long, _
        ByVal Lpsz1 As String, ByVal Lpsz2 As String) As Long
-       
+
 Private Declare PtrSafe Function CreateSolidBrush Lib "gdi32.dll" (ByVal CrColor As Long) As Long
 
 Private Declare PtrSafe Function SetClassLong Lib "user32" Alias "SetClassLongA" ( _
        ByVal Hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
-       
+
 Private Declare PtrSafe Function RedrawWindow Lib "user32" ( _
        ByVal Hwnd As Long, LprcUpdate As Any, _
        ByVal HrgnUpdate As Long, ByVal FuRedraw As Long) As Long
@@ -85,12 +85,12 @@ Private Declare PtrSafe Function GetSysColor Lib "user32" (ByVal NumIndex As Lon
 Private Declare Function FindWindowEx Lib "user32.dll" Alias "FindWindowExA" ( _
        ByVal HWnd1 As Long, ByVal HWnd2 As Long, _
        ByVal Lpsz1 As String, ByVal Lpsz2 As String) As Long
-       
+
 Private Declare Function CreateSolidBrush Lib "gdi32.dll" (ByVal CrColor As Long) As Long
 
 Private Declare Function SetClassLong Lib "user32" Alias "SetClassLongA" ( _
        ByVal Hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
-       
+
 Private Declare Function RedrawWindow Lib "user32" ( _
        ByVal Hwnd As Long, LprcUpdate As Any, _
        ByVal HrgnUpdate As Long, ByVal FuRedraw As Long) As Long
@@ -143,12 +143,12 @@ Public Event ExtensionProcedureCall(ByVal Key As String, ByVal ProcedureName As 
 Public Event AppFileBeforeCreateFile( _
             ByVal sFileID As String, ByVal sFileName As String, _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant)
-            
+
 Public Event AppFileBeforeSaveFile( _
             ByVal sFileID As String, ByVal sFileName As String, ByVal SaveVersion As Boolean, _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant, _
             ByVal ExtFieldName As String, ByVal ExtFieldValue As Variant)
-            
+
 Public Event UpdateApplication( _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant)
 
@@ -160,7 +160,7 @@ Public Event NewVersionExists( _
 
 Public Event BeforeOpenStartForm( _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant)
-            
+
 Public Event BeforeStartApplication( _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant)
 
@@ -186,28 +186,28 @@ On Error Resume Next
 End Sub
 
 Public Sub Dispose(Optional ByRef ResumeMode As ApplicationHandlerResumeModes, Optional ByRef ResumeMessage As Variant)
-   
+
    Dim TempResumeMode As ApplicationHandlerResumeModes
    Dim TempResumeMessage As Variant
-   
+
 On Error Resume Next
-   
+
    RaiseEvent BeforeDispose(TempResumeMode, TempResumeMessage)
    If TempResumeMode = AppResumeMode_Cancel Then
       ResumeMode = TempResumeMode
       ResumeMessage = TempResumeMessage
       Exit Sub
    End If
-   
+
    Set m_AppDb = Nothing
-   
+
    m_Disposed = True
-   
+
    RaiseEvent AfterDispose(TempResumeMode, TempResumeMessage)
-   
+
    ResumeMode = AppResumeMode_Completed
    ResumeMessage = TempResumeMessage
-   
+
 End Sub
 
 '---------------------------------------------------------------------------------------
@@ -228,11 +228,11 @@ End Sub
 '
 '---------------------------------------------------------------------------------------
 Public Function Start(Optional ByRef ResumeMessage As Variant) As Boolean
-   
+
    Dim CurrentStartFormName As String
    Dim EventResumeMode As ApplicationHandlerResumeModes
    Dim EventResumeMessage As Variant
-   
+
    'Event interface for application start
    ' ... enables e.g. the execution of a login process
    RaiseEvent BeforeStartApplication(EventResumeMode, EventResumeMessage)
@@ -262,7 +262,7 @@ Public Function Start(Optional ByRef ResumeMessage As Variant) As Boolean
          Exit Function
       End If
    End If
-   
+
    'Event interface for start form
    '... allows changing the start form by means of extensions
    '    e.g. if a user-specific form is to be opened
@@ -279,7 +279,7 @@ Public Function Start(Optional ByRef ResumeMessage As Variant) As Boolean
       Case Else
          CurrentStartFormName = Me.ApplicationStartFormName
    End Select
-   
+
    If Len(CurrentStartFormName) > 0 Then
       DoCmd.OpenForm CurrentStartFormName
    End If
@@ -362,9 +362,9 @@ Public Property Get Version() As String
 '**/
       m_ApplicationVersion = ""
    End If
-   
+
    Version = m_ApplicationVersion
-   
+
 End Property
 
 Public Property Let Version(ByVal AppVersion As String)
@@ -483,10 +483,10 @@ Public Sub SetApplicationProperty(ByVal PropName As String, ByVal PropValue As V
 End Sub
 
 Private Sub SetAppDbProperty(ByVal PropName As String, ByVal PropType As Long, ByVal PropValue As Variant)
-   
+
    Dim db As DAO.Database
    Dim PropCol As DAO.Properties
-   
+
    Set db = AppDb
    Set PropCol = db.Properties
    PropCol.Refresh
@@ -505,13 +505,13 @@ Private Sub SetAppDbProperty(ByVal PropName As String, ByVal PropType As Long, B
 End Sub
 
 Private Sub DeleteAppDbProperty(ByVal PropName As String)
-   
+
    Dim db As DAO.Database
    Dim PropCol As DAO.Properties
 
    Set db = AppDb
    Set PropCol = db.Properties
-   
+
    If DbPropertyExists(PropCol, PropName) Then
       PropCol.Delete PropName
    End If
@@ -519,7 +519,7 @@ Private Sub DeleteAppDbProperty(ByVal PropName As String)
 End Sub
 
 Private Function DbPropertyExists(ByRef PropCol As DAO.Properties, ByVal PropName As String) As Boolean
-   
+
    Dim Prop As DAO.Property
 
    For Each Prop In PropCol
@@ -537,7 +537,7 @@ Private Sub WriteApplicationLogEntry(ByVal Msg As String)
    Dim FileNo As Long
 
    LogFile = CurrentProject.Path & "\" & LOG_FILE
-   
+
    FileNo = FreeFile
    Open LogFile For Append As FileNo
    Print #FileNo, Msg
@@ -554,7 +554,7 @@ Public Sub WriteLog(ByVal Msg As String, _
    Dim EventResumeMessage As Variant
 
    RaiseEvent NewAppLog(LogType, Msg, Args, ResumeMode, EventResumeMessage)
-   
+
    If ResumeMode = 0 And (WriteToFileIfNoEventResponse Or WriteLogToFileIfNoEventResponse Or LogType = AppLogType_Error) Then
       'no one has reacted or reported an abort => WriteApplicationLogEntry
       Msg = Now() & ": " & Msg
@@ -658,7 +658,7 @@ Public Function NewerAppVersionExists() As Boolean
 
    Dim ResumeMode As ApplicationHandlerResumeModes
    Dim ResumeMessage As Boolean
-   
+
    RaiseEvent NewVersionExists(ResumeMode, ResumeMessage)
 
    NewerAppVersionExists = ResumeMessage
@@ -667,7 +667,7 @@ End Function
 
 Private Function CheckVersionUpdate() As Boolean
 ' True = Update required
-   
+
    Dim EventResumeMode As ApplicationHandlerResumeModes
    Dim EventResumeMessage As Variant
 
@@ -716,17 +716,17 @@ Public Function GetExtensionInstance(ByVal ExtensionKey As String, Optional ByVa
 
    RaiseEvent ExtensionInstance(ExtensionKey, InstanceKey, ExtRef)
    Set GetExtensionInstance = ExtRef
-   
+
 End Function
 
 Public Function GetExtensionProperty(ByVal ExtensionKey As String, ByVal PropertyName As String, _
                             Optional ByVal ValueIfMissing As Variant = Empty) As Variant
-   
+
    Dim EventResumeMode As ApplicationHandlerResumeModes
    Dim EventResumeMessage As Variant
 
    RaiseEvent ExtensionPropertyLookup(ExtensionKey, PropertyName, EventResumeMode, EventResumeMessage)
-   
+
    If EventResumeMode = AppResumeMode_Completed Then
       GetExtensionProperty = EventResumeMessage
    Else
@@ -737,7 +737,7 @@ End Function
 
 Public Function UpdateApplication() As Boolean
 ' True = Close application
- 
+
 ' => Outsourced to extension: this makes the usage more flexible
 '    and everyone can choose which update method to follow
 
@@ -770,7 +770,7 @@ End Function
 Public Sub CallExtensionProcedure(ByVal Key As String, ByVal ProcedureName As String, _
             ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant, _
             ByRef Params() As Variant)
-            
+
    RaiseEvent ExtensionProcedureCall(Key, ProcedureName, ResumeMode, ResumeMessage, Params)
-  
+
 End Sub

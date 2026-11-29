@@ -169,7 +169,7 @@ Public Function HandleError(ByVal ErrNumber As Long, ByVal ErrSource As String, 
    If ErrHandlerMode = ACLibErrorHandlerMode.[_aclibErr_default] Then
       ErrHandlerMode = m_DefaultErrorHandlerMode
    End If
-   
+
    HandleError = ProcHandleError(ErrNumber, ErrSource, ErrDescription, ErrHandlerMode)
 
 End Function
@@ -182,23 +182,23 @@ Private Function ProcHandleError(ByRef ErrNumber As Long, ByRef ErrSource As Str
    Dim NewErrSource As String
    Dim NewErrDescription As String
    Dim CurrentErrSource As String
-   
+
    NewErrDescription = Err.Description
    CurrentErrSource = Err.Source
-   
+
 On Error Resume Next
-   
+
    NewErrSource = ErrSource
    If Len(NewErrSource) = 0 Then
       NewErrSource = CurrentErrSource
    ElseIf CurrentErrSource <> GetApplicationVbProjectName Then
       NewErrSource = NewErrSource & ERRORSOURCE_DELIMITERSYMBOL & CurrentErrSource
    End If
-   
+
    If Len(ErrDescription) > 0 Then
       NewErrDescription = ErrDescription
    End If
-   
+
    'Output to file
    If (ErrHandlerMode And ACLibErrorHandlerMode.aclibErrFile) Then
       PrintToFile ErrNumber, NewErrSource, NewErrDescription
@@ -225,22 +225,22 @@ On Error GoTo 0
 End Function
 
 Public Sub ShowErrorMessage(ByVal ErrNumber As Long, ByRef ErrSource As String, ByRef ErrDescription As String)
-   
+
    Dim ErrMsgBoxTitle As String
    Dim Pos As Long
    Dim TempString As String
 
 On Error Resume Next
-   
+
    Const LineBreakPos As Long = 50
-   
+
    Pos = InStr(1, ErrSource, ERRORSOURCE_DELIMITERSYMBOL, vbBinaryCompare)
    If Pos > 1 Then
       ErrMsgBoxTitle = Left$(ErrSource, Pos - 1)
    Else
       ErrMsgBoxTitle = ErrSource
    End If
-   
+
    If Len(ErrSource) > LineBreakPos Then
       Pos = InStr(LineBreakPos, ErrSource, ERRORSOURCE_DELIMITERSYMBOL)
       If Pos > 0 Then
@@ -252,7 +252,7 @@ On Error Resume Next
          ErrSource = TempString & ErrSource
       End If
    End If
-   
+
    VBA.MsgBox "Error " & ErrNumber & ": " & vbNewLine & ErrDescription & vbNewLine & vbNewLine & "(" & ErrSource & ")", _
          vbCritical + vbSystemModal + vbMsgBoxSetForeground, ErrMsgBoxTitle
 
@@ -260,16 +260,16 @@ End Sub
 
 Private Sub PrintToFile(ByRef ErrNumber As Long, ByRef ErrSource As String, _
                         ByRef ErrDescription As String)
-    
+
    Dim FileSource As String
    Dim f As Long
    Dim WriteToFile As Boolean
    Dim PathToErrLogFile As String
-   
+
 On Error Resume Next
-   
+
    WriteToFile = True
-   
+
    FileSource = "[" & ErrSource & "]"
    PathToErrLogFile = ErrorHandlerLogFile
    If Len(PathToErrLogFile) = 0 Then
@@ -281,18 +281,18 @@ On Error Resume Next
             "yyyy-mm-tt hh:nn:ss "); FileSource; _
             " Error "; CStr(ErrNumber); ": "; ErrDescription
    Close #f
-   
+
 End Sub
 
 Private Function GetApplicationVbProjectName() As String
-   
+
    Static VbProjectName As String
-   
+
    Dim DbFile As String
    Dim vbp As Object
-   
+
 On Error Resume Next
-   
+
    If Len(VbProjectName) = 0 Then
       VbProjectName = Access.VBE.ActiveVBProject.Name
       DbFile = CurrentDb.Name
@@ -306,5 +306,5 @@ On Error Resume Next
       End If
    End If
    GetApplicationVbProjectName = VbProjectName
-   
+
 End Function

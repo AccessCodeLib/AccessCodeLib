@@ -75,7 +75,7 @@ Private Declare PtrSafe Function ShellExecuteA Lib "shell32.dll" ( _
    ByVal lpParameters As String, _
    ByVal lpDirectory As String, _
    ByVal nShowCmd As Long) As Long
-   
+
 Private Declare PtrSafe Function GetDesktopWindow Lib "user32" () As Long
 
 Private Declare PtrSafe Function GetSystemDirectory Lib "kernel32" Alias "GetSystemDirectoryA" ( _
@@ -104,7 +104,7 @@ Private Declare Function ShellExecuteA Lib "shell32.dll" ( _
    ByVal lpParameters As String, _
    ByVal lpDirectory As String, _
    ByVal nShowCmd As Long) As Long
-   
+
 Private Declare Function GetDesktopWindow Lib "user32" () As Long
 
 Private Declare Function GetSystemDirectory Lib "kernel32" Alias "GetSystemDirectoryA" ( _
@@ -152,7 +152,7 @@ Public Function Execute(ByVal FilePath As String, _
    Dim Ret As Long
    Dim Directory As String
    Dim DeskWin As Long
-   
+
    If Len(FilePath) = 0 Then
       Execute = False
       Exit Function
@@ -160,7 +160,7 @@ Public Function Execute(ByVal FilePath As String, _
       DeskWin = GetDesktopWindow()
       Ret = ShellExecuteA(DeskWin, ApiOperation, FilePath, vbNullString, vbNullString, ShowCmd)
    End If
-   
+
    If Ret = SE_ERR_NOTFOUND Then
       MsgBox "File not found" & vbNewLine & vbNewLine & _
              FilePath
@@ -174,7 +174,7 @@ Public Function Execute(ByVal FilePath As String, _
       Call ShellExecuteA(DeskWin, vbNullString, "RUNDLL32.EXE", "shell32.dll, OpenAs_RunDLL " & _
          FilePath, Directory, ShowCmd)
    End If
-   
+
    Execute = True
 
 End Function
@@ -217,12 +217,12 @@ Public Function ShellExecuteSendMail(ByVal SendTo As String, _
 
    Dim Ret As Long
    Dim lpFile As String
-   
+
    If Len(SendTo) = 0 Then
       ShellExecuteSendMail = False
       Exit Function
    End If
-   
+
    If Subject > vbNullString Then
       lpFile = "subject=" & Subject
    End If
@@ -265,7 +265,7 @@ End Function
 Public Function LaunchAppSynchronous(ByVal ExecutablePathAndName As String, _
                      Optional ByVal Param As String = vbNullString, _
                      Optional ByVal ShowCommand As Long = vbNormalFocus) As Boolean
-   
+
    'http://planetsourcecode.com/vb/scripts/ShowCode.asp?txtCodeId=3716&lngWId=1
 
    Dim Response As Long
@@ -299,7 +299,7 @@ End Function
 Private Sub WaitForTermination(ByRef ProcessInfo As ProcessInformation)
    'This wait routine allows other application events
    'to be processed while waiting for the process to complete.
-   
+
    Dim Response As Long
    'Let the process initialize
    Call WaitForInputIdle(ProcessInfo.hProcess, INFINITE)
