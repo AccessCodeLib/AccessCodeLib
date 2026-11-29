@@ -346,7 +346,7 @@ Private Sub m_Textbox_KeyDown(ByRef KeyCode As Integer, ByRef Shift As Integer)
    Dim MatchString As String
    Dim BaseFolder As String
    Dim TextBoxString As String
-   Dim pos As Long
+   Dim Pos As Long
 
    BaseFolder = BaseFolderPath
    TextBoxString = m_Textbox.Text
@@ -431,9 +431,9 @@ Private Sub m_Textbox_KeyDown(ByRef KeyCode As Integer, ByRef Shift As Integer)
             Else
             
                m_FolderPath = SearchString
-               pos = InStr(1, m_FolderPath, "*")
-               If pos > 0 Then
-                  m_FolderPath = Left$(m_FolderPath, pos - 1)
+               Pos = InStr(1, m_FolderPath, "*")
+               If Pos > 0 Then
+                  m_FolderPath = Left$(m_FolderPath, Pos - 1)
                End If
                '
                If Len(BaseFolder) > 0 Then
