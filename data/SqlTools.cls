@@ -180,7 +180,7 @@ Public Function Clone(Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DA
    If Len(NewSqlBooleanTrueString) = 0 Then NewSqlBooleanTrueString = Me.SqlBooleanTrueString
    If Len(NewSqlWildCardString) = 0 Then NewSqlWildCardString = Me.SqlWildCardString
 
-   Set Clone = newInstance(NewSqlDateFormat, NewSqlBooleanTrueString, NewSqlWildCardString)
+   Set Clone = NewInstance(NewSqlDateFormat, NewSqlBooleanTrueString, NewSqlWildCardString)
 
 End Function
 
@@ -199,7 +199,7 @@ End Function
 '     SqlTools
 '
 '---------------------------------------------------------------------------------------
-Public Function newInstance(ByVal NewSqlDateFormat As String, _
+Public Function NewInstance(ByVal NewSqlDateFormat As String, _
                             ByVal NewSqlBooleanTrueString As String, _
                             ByVal NewSqlWildCardString As String) As SqlTools
    
@@ -212,7 +212,7 @@ Public Function newInstance(ByVal NewSqlDateFormat As String, _
       .SqlWildCardString = NewSqlWildCardString
    End With
 
-   Set newInstance = NewInst
+   Set NewInstance = NewInst
 
 End Function
 
@@ -289,7 +289,7 @@ End Sub
 '---------------------------------------------------------------------------------------
 Public Property Get DAO() As SqlTools
    With DaoSqlFormat
-      Set DAO = Me.newInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+      Set DAO = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
    End With
 End Property
 
@@ -314,7 +314,7 @@ End Property
 '---------------------------------------------------------------------------------------
 Public Property Get TSql() As SqlTools
    With TSqlSqlFormat
-      Set TSql = Me.newInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+      Set TSql = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
    End With
 End Property
 
