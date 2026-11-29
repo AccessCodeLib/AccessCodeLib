@@ -29,6 +29,9 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
+' Procedure run in the installed add-in file before it is used/compiled (e.g. to set references)
+Private Const DbPropertyNamePrepareProcedure As String = "AddInPrepareProcedure"
+
 Private m_AppTitle As String
 Private m_Title As String
 Private m_Author As String
@@ -38,6 +41,7 @@ Private m_Comments As String
 Private m_AddInRegPathName As String
 Private m_AddInRegFilePath As String
 Private m_AddInStartFunction As String
+Private m_PrepareProcedure As String
 
 Private m_InsertRecordset As DAO.Recordset
 
@@ -109,6 +113,14 @@ Public Property Let AddInStartFunction(ByVal NewValue As String)
    m_AddInStartFunction = NewValue
 End Property
 
+Public Property Get PrepareProcedure() As String
+   PrepareProcedure = m_PrepareProcedure
+End Property
+
+Public Property Let PrepareProcedure(ByVal NewValue As String)
+   m_PrepareProcedure = NewValue
+End Property
+
 Public Property Get AddInRegFilePath() As String
    AddInRegFilePath = m_AddInRegFilePath
 End Property
@@ -134,6 +146,7 @@ Private Sub LoadDataFromDatabase()
    Set db = CurrentDb
 
    m_AppTitle = GetDbProperty(db, "AppTitle", vbNullString)
+   m_PrepareProcedure = GetDbProperty(db, DbPropertyNamePrepareProcedure, vbNullString)
 
    If Len(FileName) = 0 Then
       FileName = Replace(CurrentProject.Name, ".accdb", ".accda", , , vbTextCompare)

@@ -729,7 +729,7 @@ Public Sub AddToZipFile(ByVal ZipFile As String, ByVal FullFileName As String)
    End If
 
    With CreateObject("Shell.Application")
-      .Namespace(ZipFile & "").CopyHere FullFileName & ""
+      .NameSpace(ZipFile & "").CopyHere FullFileName & ""
    End With
 
 End Sub
@@ -751,8 +751,8 @@ End Sub
 Public Function ExtractFromZipFile(ByVal ZipFile As String, ByVal Destination As String) As String
 
    With CreateObject("Shell.Application")
-      .Namespace(Destination & "").CopyHere .Namespace(ZipFile & "").Items
-      ExtractFromZipFile = .Namespace(ZipFile & "").Items.Item(0).Name
+      .NameSpace(Destination & "").CopyHere .NameSpace(ZipFile & "").Items
+      ExtractFromZipFile = .NameSpace(ZipFile & "").Items.Item(0).Name
    End With
 
 End Function
