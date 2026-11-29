@@ -1,6 +1,6 @@
 # Clean up `_codelib/addins` (postponed)
 
-Status: analysis of 2026-10-12, nothing changed yet. Suggested branch: `feature/addins-cleanup` from `master`.
+Status: step 1 done for `ImportWizard`, `FilterFormWizard` and `AccUnitLoader` (removed, own repositories). `StructViewer` stays until its repository is clarified. `shared/` stays as it is: the modules are in use.
 
 ## Findings
 
@@ -39,11 +39,9 @@ Not used by the two add-in repositories: `ACLibWebImporter.cls`, `CodeModuleStru
 
 ## Plan
 
-1. Remove `ImportWizard`, `FilterFormWizard`, `AccUnitLoader`, `StructViewer` and replace `_codelib/addins/_info.txt`
-   with a `README.md` that links to the add-in repositories:
-   - ImportWizard: https://github.com/AccessCodeLib/ACLibImportWizard
-   - FilterFormWizard: https://github.com/AccessCodeLib/FilterFormWizard
-   - AccUnitLoader, StructViewer: repositories still to be clarified (StructViewer -> ACLibCodeStructReader?)
+1. Done: removed `ImportWizard` (https://github.com/AccessCodeLib/ACLibImportWizard), `FilterFormWizard`
+   (https://github.com/AccessCodeLib/FilterFormWizard) and `AccUnitLoader` (own repository). `_info.txt` stays (translated to English).
+   Open: `StructViewer` (repository to be clarified, StructViewer -> ACLibCodeStructReader?).
 2. Sync `shared/`: take the newer version of the 11 modules with one source after reviewing the diff
    (keep encoding and CRLF); merge `ACLibGitHubImporter.cls` from both add-ins.
 3. Leave the unused `shared/` modules unchanged (decide later).
