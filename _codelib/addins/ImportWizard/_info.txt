@@ -1,3 +1,0 @@
-﻿ 
-  Access-Add-In für den Import von Dateien aus der Code-Bibliothek
- ------------------------------------------------------------------

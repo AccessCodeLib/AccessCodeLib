@@ -37,7 +37,7 @@ Attribute VB_Description = "Erweiterung für ApplicationHandler-Klasse: Anwendung
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
-Option Compare Database
+Option Compare Text
 Option Explicit
 
 Private Const EXTENSION_KEY As String = "AppFile"
@@ -112,10 +112,10 @@ Private Sub GetExtensionPropertyLookup(ByVal PropertyName As String, _
    Select Case PropertyName
       Case EXTENSION_PROPERTY_APPFILETABLENAME
          ResumeMessage = TABLE_APPFILES
-         
+
       Case Else 'Property wurde nicht erkannt
          ResumeMode = AppResumeMode_Error
-         
+
    End Select
 
 End Sub
@@ -141,7 +141,7 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Function CreateAppFile(ByVal FileID As String, ByVal FileName As String, _
-                     Optional ByVal ExtFilterFieldName As String, Optional ExtFilterValue As Variant) As Boolean
+                     Optional ByVal ExtFilterFieldName As String, Optional ByVal ExtFilterValue As Variant) As Boolean
 
    Dim Binfile() As Byte
    Dim FieldSize As Long
@@ -155,34 +155,34 @@ Public Function CreateAppFile(ByVal FileID As String, ByVal FileName As String, 
 
    With CodeDb.OpenRecordset(SelectSql)
       If Not .EOF Then
-      
+
          Set fld = .Fields(0)
          FieldSize = fld.FieldSize
-         
+
          If FieldSize > 0 Then
             ReDim Binfile(FieldSize - 1)
             Binfile = fld.GetChunk(0, FieldSize)
             CreateFileFromByteArray FileName, Binfile
             CreateAppFile = True
          End If
-         
+
       End If
       .Close
    End With
-   
+
 End Function
 
 Private Sub CreateFileFromByteArray(ByVal FileName As String, ByRef Binfile() As Byte)
-   
+
    Dim FileNo As Integer
-   
+
    FileTools.CreateDirectoryIfMissing FileTools.GetDirFromFullFileName(FileName)
 
    FileNo = FreeFile
    Open FileName For Binary As #FileNo
    Put #FileNo, , Binfile()
    Close #FileNo
-   
+
 End Sub
 
 '---------------------------------------------------------------------------------------
@@ -207,7 +207,7 @@ End Sub
 Public Function SaveAppFile(ByVal FileID As String, ByVal FileName As String, _
                    Optional ByVal SaveVersion As Boolean = False, _
                    Optional ByVal ExtFieldName As String, Optional ByVal ExtFieldValue As Variant, _
-                   Optional ByVal ExtFilterFieldName As String, Optional ExtFilterValue As Variant) As Boolean
+                   Optional ByVal ExtFilterFieldName As String, Optional ByVal ExtFilterValue As Variant) As Boolean
 
    Dim FileNo As Integer
    Dim Binfile() As Byte
@@ -215,7 +215,7 @@ Public Function SaveAppFile(ByVal FileID As String, ByVal FileName As String, _
    Dim Version As String
    Dim FileInfo As WinApiFileInfo
    Dim SelectSql As String
-   
+
 On Error GoTo HandleErr
 
    FileNo = FreeFile
@@ -258,20 +258,20 @@ On Error GoTo HandleErr
       End If
       rst.Fields(TABLE_FIELD_VERSION) = Version
    End If
-   
+
    If Len(ExtFieldName) > 0 Then
       rst.Fields(ExtFieldName).Value = ExtFieldValue
    End If
-   
+
    rst.Update
    rst.Close
    Set rst = Nothing
-   
+
    SaveAppFile = True
 
 ExitHere:
    Exit Function
-   
+
 HandleErr:
    Dim TabCreateErrCnt As Long
    Dim ErrNumber As Long, ErrDescription As String
@@ -292,7 +292,7 @@ HandleErr:
 End Function
 
 Private Function CreateAppFileTable() As Boolean
-   
+
    Dim CreateTableSql As String
 
    CreateTableSql = "create table " & TABLE_APPFILES & " ( " & TABLE_FIELD_ID & " varchar(20) primary key, " & _
@@ -300,6 +300,28 @@ Private Function CreateAppFileTable() As Boolean
    CodeDb.Execute CreateTableSql, dbFailOnError
 
    CreateAppFileTable = (Err.Number = 0)
+
+End Function
+
+Public Function GetStoredAppFileVersion(ByVal FileID As String, _
+                               Optional ByVal ExtFilterFieldName As String, _
+                               Optional ByVal ExtFilterValue As Variant) As String
+
+   Dim SelectSql As String
+   Dim rst As DAO.Recordset
+
+   SelectSql = "select version from " & TABLE_APPFILES & " where id='" & Replace(FileID, "'", "''") & "'"
+   If Len(ExtFilterFieldName) > 0 Then
+      SelectSql = SelectSql & " and " & ExtFilterFieldName & " = '" & Replace(ExtFilterValue, "'", "''") & "'"
+   End If
+
+   Set rst = CodeDb.OpenRecordset(SelectSql, dbOpenForwardOnly)
+   With rst
+      If Not .EOF Then
+         GetStoredAppFileVersion = Nz(.Fields(0).Value, vbNullString)
+      End If
+      .Close
+   End With
 
 End Function
 
@@ -320,7 +342,7 @@ Private Sub m_ApplicationHandler_AppFileBeforeCreateFile(ByVal FileID As String,
    Else 'Fehler rückmelden
       ResumeMode = ApplicationHandlerResumeModes.AppResumeMode_Error
    End If
-   
+
 End Sub
 
 ' AppFileBeforeSaveFile
@@ -337,5 +359,5 @@ Private Sub m_ApplicationHandler_AppFileBeforeSaveFile(ByVal FileID As String, B
    Else 'resume error
       ResumeMode = ApplicationHandlerResumeModes.AppResumeMode_Error
    End If
-   
+
 End Sub

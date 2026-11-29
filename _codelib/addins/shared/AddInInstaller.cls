@@ -51,6 +51,7 @@ Public Function InstallAddIn(ByVal AddInConfigData As AddInConfiguration, _
       DeleteAddInFiles
       AddInFileInstalled = TryFileCopy(GetSourceFileFullName, GetDestFileFullName)
       If AddInFileInstalled Then
+         PrepareAddInFile GetDestFileFullName
          CompletedMsg = "Add-In was saved in '" + GetAddInLocation + "'."
       Else
          CompletedMsg = "Error! File was not copied."
@@ -96,7 +97,7 @@ End Function
 Private Function DeleteAddInFiles()
 
    Dim DestFile As String
-   
+
    DestFile = GetDestFileFullName()
    DeleteFile DestFile
 
@@ -142,13 +143,73 @@ Friend Function CreateAccde(ByVal SourceFilePath As String, ByVal DestFilePath A
       Exit Function
    End If
 
-   Set AccessApp = CreateObject("Access.Application")
+   PrepareAddInFile FileToCompile
+
+   Set AccessApp = CreateVisibleAccessApplication
    AccessApp.SysCmd 603, (FileToCompile), (DestFilePath)
+   AccessApp.Quit acQuitSaveNone
+   Set AccessApp = Nothing
 
    DeleteFile FileToCompile
 
-   CreateAccde = True
+   ' SysCmd 603 raises no error if compiling fails, it just creates no file
+   CreateAccde = FileExists(DestFilePath)
 
+End Function
+
+' Runs the configured prepare procedure inside the add-in file (own Access instance),
+' e.g. to set references that are needed to compile the add-in.
+Private Sub PrepareAddInFile(ByVal AddInFilePath As String)
+
+   Dim AccessApp As Access.Application
+   Dim ErrNumber As Long
+   Dim ErrSource As String
+   Dim ErrDescription As String
+
+   If Len(m_ConfigData.PrepareProcedure) = 0 Then
+      Exit Sub
+   End If
+
+   Set AccessApp = CreateVisibleAccessApplication
+
+On Error GoTo HandleErr
+
+   AccessApp.OpenCurrentDatabase AddInFilePath
+   AccessApp.Run m_ConfigData.PrepareProcedure
+   AccessApp.CloseCurrentDatabase
+   AccessApp.Quit acQuitSaveNone
+
+   Exit Sub
+
+HandleErr:
+   ErrNumber = Err.Number
+   ErrSource = Err.Source
+   ErrDescription = Err.Description
+   QuitAccessApplication AccessApp
+   Err.Raise ErrNumber, "AddInInstaller.PrepareAddInFile->" & ErrSource, ErrDescription
+
+End Sub
+
+Private Function CreateVisibleAccessApplication() As Access.Application
+
+   Dim AccessApp As Access.Application
+
+   Set AccessApp = CreateObject("Access.Application")
+   AccessApp.Visible = True
+   Set CreateVisibleAccessApplication = AccessApp
+
+End Function
+
+Private Sub QuitAccessApplication(ByVal AccessApp As Access.Application)
+' cleanup after an error: the instance may already be gone
+On Error Resume Next
+   AccessApp.Quit acQuitSaveNone
+End Sub
+
+Private Function FileExists(ByVal FilePath As String) As Boolean
+   With CreateObject("Scripting.FileSystemObject")
+      FileExists = .FileExists(FilePath)
+   End With
 End Function
 
 
