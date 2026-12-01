@@ -839,6 +839,11 @@ Private Function GetNextDigitNumber(ByVal NumValue As Variant, Optional AddToAbs
    Const AdditionalDecDigit As String = "1"
    Const AdditionalDecDigitKorr As Double = 0.1
 
+   ' the calculation below expects the wildcard: 45.3 means 45.3* (followed by any digits)
+   If InStr(1, CStr(NumValue), "*") = 0 Then
+      NumValue = CStr(NumValue) & "*"
+   End If
+
    TestString = Trim(CStr(ConvertToNumeric(Replace(CStr(NumValue), "*", AdditionalDecDigit))))
 
    If Left(TestString, 1) = "-" And (Not AddToAbsoluteValue) Then
