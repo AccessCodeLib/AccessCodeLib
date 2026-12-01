@@ -54,6 +54,9 @@ Private Const SQL_DEFAULT_BOOLTRUESTRING As String = "" ' "" => SqlBooleanTrueSt
 Private Const SQL_DEFAULT_WILDCARD As String = "%"      ' % = default value,
                                                         ' set required variations via SqlWildCardString
 
+Private Const DaoWildCardString As String = "*"
+Private Const DaoLikeWildCardPattern As String = "*[*?#[]*"  ' any of: * ? # [
+
 Private Const SqlAndConcatString As String = " And "
 Private Const SqlOrConcatString As String = " Or "
 
@@ -410,6 +413,11 @@ End Property
 ' Returns:
 '     SQL criteria string
 '
+' Remarks:
+'     DAO dialect (wildcard *): SQL_Like without SQL_Add_WildCardPrefix/Suffix and without a wildcard
+'     (*, ?, #, [...]) in the filter value creates "=" (Jet/ACE uses an index then).
+'     Escaped characters ([*], [?], [#], [[]) are treated as literals.
+'
 '---------------------------------------------------------------------------------------
 Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
                               ByVal RelationalOperator As SqlRelationalOperators, _
@@ -509,24 +517,23 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
 
    If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
 
-      If SqlWildCardString <> "*" Then
-         If InStr(1, FilterValue, "*") > 0 Then
+      If SqlWildCardString <> DaoWildCardString Then
+         If InStr(1, FilterValue, DaoWildCardString) > 0 Then
             FilterValue = Replace(FilterValue, "[*]", "@@@|||STAR|||@@@")
             FilterValue = Replace(FilterValue, "*", SqlWildCardString)
             FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "*")
          End If
       End If
 
-      If ((RelationalOperator And SQL_Add_WildCardPrefix) = 0) _
+      ' Jet/ACE ignores an index for "Like 'abc'" without wildcards => use "=" instead
+      If SqlWildCardString = DaoWildCardString _
+             And Not IsNull(FilterValue) _
+             And ((RelationalOperator And SQL_Add_WildCardPrefix) = 0) _
              And ((RelationalOperator And SQL_Add_WildCardSuffix) = 0) Then
 
-         FilterValue = Replace(FilterValue, "[" & SqlWildCardString & "]", "@@@|||STAR|||@@@")
-         If InStr(1, FilterValue, SqlWildCardString) = 0 Then
-            RelationalOperator = RelationalOperator - SQL_Like
-            RelationalOperator = RelationalOperator Or SQL_Equal
-            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", SqlWildCardString)
-         Else
-            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "[" & SqlWildCardString & "]")
+         If Not ContainsDaoLikeWildCard(FilterValue) Then
+            RelationalOperator = (RelationalOperator And Not SQL_Like) Or SQL_Equal
+            FilterValue = UnescapeDaoLikeValue(FilterValue)
          End If
 
       End If
@@ -1020,6 +1027,34 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
       End If
    End If
 
+End Function
+
+Private Function ContainsDaoLikeWildCard(ByVal Value As String) As Boolean
+
+   Dim EscapedChar As Variant
+
+   For Each EscapedChar In DaoLikeEscapedChars
+      Value = Replace(Value, "[" & EscapedChar & "]", vbNullString)
+   Next
+
+   ContainsDaoLikeWildCard = (Value Like DaoLikeWildCardPattern)
+
+End Function
+
+Private Function UnescapeDaoLikeValue(ByVal Value As String) As String
+
+   Dim EscapedChar As Variant
+
+   For Each EscapedChar In DaoLikeEscapedChars
+      Value = Replace(Value, "[" & EscapedChar & "]", EscapedChar)
+   Next
+
+   UnescapeDaoLikeValue = Value
+
+End Function
+
+Private Function DaoLikeEscapedChars() As Variant
+   DaoLikeEscapedChars = Array("*", "?", "#", "[")
 End Function
 
 Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, ByVal FieldDataType As SqlFieldDataType, _

@@ -49,7 +49,8 @@ SqlTools.DAO.ConvertToSqlText(Value, SQL_Boolean)
   The default instance `SqlTools` without configuration raises an error for date and boolean values.
 - `Null` as filter value creates no condition (empty string). With `SQL_Between` and one `Null` value the result is
   `>=` or `<=`. Use the parameter `IgnoreValue` for further values that should not filter (e.g. 0 or "*").
-- `SQL_Like` without a wildcard in the value creates `=`.
+- DAO dialect: `SQL_Like` without a wildcard (`*`, `?`, `#`, `[...]`) in the value creates `=` (Jet/ACE uses an
+  index then); escaped characters such as `[*]` or `[?]` count as literals. Other dialects keep `Like`.
 - `SQL_Add_WildCardSuffix` with dates and `<=`/`Between` includes the whole day of the end date.
 - Field names are inserted as they are: never pass user input as field name.
 - For executing insert/update/delete statements prefer parameter queries (see [dao-data-access.md](dao-data-access.md)).

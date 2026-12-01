@@ -63,16 +63,26 @@ End Sub
 'AccUnit:Row(2, "a", Null, Null, "F = 'a'", "F = 'a'").Name("Equal")
 'AccUnit:Row(2+8, "a", Null, Null, "F >= 'a'", "F >= 'a'").Name("Equal+GreaterThan")
 'AccUnit:Row(2+4, "a", Null, Null, "F <= 'a'", "F <= 'a'").Name("Equal+LessThan")
-'AccUnit:Row(256, "a", Null, Null, "F = 'a'", "F = 'a'").Name("Like without *")
+'AccUnit:Row(256, "a", Null, Null, "F = 'a'", "F Like 'a'").Name("Like without *")
 'AccUnit:Row(256, "a*", Null, Null, "F Like 'a*'", "F Like 'a%'").Name("Like+*")
-'AccUnit:Row(256, "a[*]", Null, Null, "F = 'a*'", "F = 'a*'").Name("Like+[*]")
+'AccUnit:Row(256, "a[*]", Null, Null, "F = 'a*'", "F Like 'a*'").Name("Like+[*]")
+'AccUnit:Row(256, "a?", Null, Null, "F Like 'a?'", "F Like 'a?'").Name("Like+?")
+'AccUnit:Row(256, "a#", Null, Null, "F Like 'a#'", "F Like 'a#'").Name("Like+#")
+'AccUnit:Row(256, "a[bc]", Null, Null, "F Like 'a[bc]'", "F Like 'a[bc]'").Name("Like+[charlist]")
+'AccUnit:Row(256, "a[!b]", Null, Null, "F Like 'a[!b]'", "F Like 'a[!b]'").Name("Like+[!charlist]")
+'AccUnit:Row(256, "a[a-c]", Null, Null, "F Like 'a[a-c]'", "F Like 'a[a-c]'").Name("Like+[range]")
+'AccUnit:Row(256, "a[?]", Null, Null, "F = 'a?'", "F Like 'a[?]'").Name("Like+[?]")
+'AccUnit:Row(256, "a[#]", Null, Null, "F = 'a#'", "F Like 'a[#]'").Name("Like+[#]")
+'AccUnit:Row(256, "a[[]", Null, Null, "F = 'a['", "F Like 'a[[]'").Name("Like+[[]")
+'AccUnit:Row(256, "a[?]*", Null, Null, "F Like 'a[?]*'", "F Like 'a[?]%'").Name("Like+[?]+*")
 'AccUnit:Row(256+2048, "a", Null, Null, "F Like 'a*'", "F Like 'a%'").Name("Like+WildCardSuffix")
 'AccUnit:Row(256+4096, "a", Null, Null, "F Like '*a'", "F Like '%a'").Name("Like+WildCardPrefix")
 'AccUnit:Row(256+2048+4096, "a", Null, Null, "F Like '*a*'", "F Like '%a%'").Name("Like+WildCardSuffix+Prefix")
 'AccUnit:Row(512, "a", "d", Null, "F Between 'a' And 'd'", "F Between 'a' And 'd'").Name("Between")
 'AccUnit:Row(512, "a", Null, Null, "F >= 'a'", "F >= 'a'").Name("Between+V2=Null")
 'AccUnit:Row(512, Null, "d", Null, "F <= 'd'", "F <= 'd'").Name("Between+V1=Null")
-'AccUnit:Row(1 + 256, "d", Null, Null, "F <> 'd'", "F <> 'd'").Name("not like")
+'AccUnit:Row(1 + 256, "d", Null, Null, "F <> 'd'", "F Not Like 'd'").Name("not like")
+'AccUnit:Row(1 + 256, "d?", Null, Null, "F Not Like 'd?'", "F Not Like 'd?'").Name("not like+?")
 'AccUnit:Row(1 + 512, "a", "d", Null, "F < 'a' And F > 'd'", "F < 'a' And F > 'd'").Name("Not Between")
 'AccUnit:Row(1+2, "a", Null, Null, "F <> 'a'", "F <> 'a'").Name("Not Equal")
 'AccUnit:Row(1+2+4, "a", Null, Null, "F > 'a'", "F > 'a'").Name("Not <=")
@@ -108,9 +118,9 @@ Public Sub BuildCriteria_TextFilter_DefaultWildCardString( _
 End Sub
 
 'AccUnit:Row(2, Null, Null, Null, "").Name("Empty")
-'AccUnit:Row(2, 123, Null, Null, "F = 123").Name("Equal")
+'AccUnit:Row(2, 123, Null, Null, "F = 123").Name("Equal 123")
 'AccUnit:Row(1+2, 123, Null, Null, "F <> 123").Name("Not Equal")
-'AccUnit:Row(2, 1.23, Null, Null, "F = 1.23").Name("Equal")
+'AccUnit:Row(2, 1.23, Null, Null, "F = 1.23").Name("Equal 1.23")
 'AccUnit:Row(2+8, 123, Null, Null, "F >= 123").Name("Equal+GreaterThan")
 'AccUnit:Row(2+4, 123, Null, Null, "F <= 123").Name("Equal+LessThan")
 'AccUnit:Row(512, 123, 456, Null, "F Between 123 And 456").Name("Between")
@@ -157,7 +167,7 @@ End Sub
 'AccUnit:Row(2+8, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F >= #2014-05-16#", "F >= '20140516'").Name("Equal+GreaterThan")
 'AccUnit:Row(2+4, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F <= #2014-05-16#", "F <= '20140516'").Name("Equal+LessThan")
 'AccUnit:Row(2+4+2048, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F < #2014-05-17#", "F < '20140517'").Name("Equal+LessThan+WildCardSuffix")
-'AccUnit:Row(512, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18"), Null, "F Between #2014-05-16# And #2014-07-18#", "F Between '20140516' And '20140718'").Name("Between+LessThan+WildCardSuffix")
+'AccUnit:Row(512, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18"), Null, "F Between #2014-05-16# And #2014-07-18#", "F Between '20140516' And '20140718'").Name("Between")
 'AccUnit:Row(512+2048, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18"), Null, "F >= #2014-05-16# And F < #2014-07-19#", "F >= '20140516' And F < '20140719'").Name("Between+LessThan+WildCardSuffix")
 Public Sub BuildCriteria_DateFilter( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
@@ -175,7 +185,6 @@ Public Sub BuildCriteria_DateFilter( _
 End Sub
 
 'AccUnit:Row(2, "01.12.2023-05.12.2023", Null, Null, "F Between #2023-12-01# And #2023-12-05#", "F Between '20231201' And '20231205'").Name("1.- 5.12.")
-'AccUnit:Row(2, "<=2023-12-10", Null, Null, "F <= #2023-12-10#", "F <= '20231210'").Name("<=2023-12-10")
 'AccUnit:Row(2, "<=2023-12-10", Null, Null, "F <= #2023-12-10#", "F <= '20231210'").Name("<=2023-12-10")
 Public Sub BuildCriteria_DateFilter_SpecialFeatures( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
