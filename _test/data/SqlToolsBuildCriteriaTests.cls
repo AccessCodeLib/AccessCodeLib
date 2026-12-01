@@ -179,6 +179,10 @@ End Sub
 'AccUnit:Row(2+4+2048, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F < #2014-05-17#", "F < '20140517'").Name("Equal+LessThan+WildCardSuffix")
 'AccUnit:Row(512, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18"), Null, "F Between #2014-05-16# And #2014-07-18#", "F Between '20140516' And '20140718'").Name("Between")
 'AccUnit:Row(512+2048, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18"), Null, "F >= #2014-05-16# And F < #2014-07-19#", "F >= '20140516' And F < '20140719'").Name("Between+LessThan+WildCardSuffix")
+'AccUnit:Row(512, Null, System.Convert.ToDateTime("2014-07-18"), Null, "F <= #2014-07-18#", "F <= '20140718'").Name("Between+V1=Null")
+'AccUnit:Row(512+2048, Null, System.Convert.ToDateTime("2014-07-18"), Null, "F < #2014-07-19#", "F < '20140719'").Name("Between+WildCardSuffix+V1=Null")
+'AccUnit:Row(512, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F >= #2014-05-16#", "F >= '20140516'").Name("Between+V2=Null")
+'AccUnit:Row(512+2048, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F >= #2014-05-16#", "F >= '20140516'").Name("Between+WildCardSuffix+V2=Null")
 Public Sub BuildCriteria_DateFilter( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
                            ByVal FilterValue As Variant, ByVal FilterValue2 As Variant, ByVal IgnoreValue As Variant, _

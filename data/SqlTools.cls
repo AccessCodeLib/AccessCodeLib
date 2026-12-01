@@ -1333,7 +1333,11 @@ Private Function TryBuildBetweenCriteria(ByRef FieldName As String, ByVal FieldD
    If IsNull(FilterValue2) Or IsMissing(FilterValue2) Or ValuesAreEqual(FieldDataType, FilterValue2, IgnoreValue) Then
       RelationalOperator = SQL_GreaterThan + SQL_Equal
    ElseIf IsNull(FilterValue) Or ValuesAreEqual(FieldDataType, FilterValue, IgnoreValue) Then
-      RelationalOperator = SQL_LessThan + SQL_Equal
+      If FieldDataType = SQL_Date Then ' keep suffix: include the whole end date as with both values
+         RelationalOperator = SQL_LessThan + SQL_Equal + (RelationalOperator And SQL_Add_WildCardSuffix)
+      Else
+         RelationalOperator = SQL_LessThan + SQL_Equal
+      End If
       FilterValue = FilterValue2
       FilterValue2 = GetCheckedIgnoreValue(IgnoreValue)
    ElseIf (FieldDataType And SQL_Date) = SQL_Date And (RelationalOperator And SQL_Add_WildCardSuffix) Then
