@@ -417,6 +417,8 @@ End Property
 '     DAO dialect (wildcard *): SQL_Like without SQL_Add_WildCardPrefix/Suffix and without a wildcard
 '     (*, ?, #, [...]) in the filter value creates "=" (Jet/ACE uses an index then).
 '     Escaped characters ([*], [?], [#], [[]) are treated as literals.
+'     Other dialects: the filter value is expected in DAO syntax and converted for Like
+'     (* -> SqlWildCardString, ? -> _, # -> [0-9], [!...] -> [^...]); % and _ stay wildcards.
 '
 '---------------------------------------------------------------------------------------
 Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
@@ -517,12 +519,8 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
 
    If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
 
-      If SqlWildCardString <> DaoWildCardString Then
-         If InStr(1, FilterValue, DaoWildCardString) > 0 Then
-            FilterValue = Replace(FilterValue, "[*]", "@@@|||STAR|||@@@")
-            FilterValue = Replace(FilterValue, "*", SqlWildCardString)
-            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "*")
-         End If
+      If SqlWildCardString <> DaoWildCardString And Not IsNull(FilterValue) Then
+         FilterValue = ConvertDaoLikePatternToAnsi92(FilterValue)
       End If
 
       ' Jet/ACE ignores an index for "Like 'abc'" without wildcards => use "=" instead
@@ -1055,6 +1053,69 @@ End Function
 
 Private Function DaoLikeEscapedChars() As Variant
    DaoLikeEscapedChars = Array("*", "?", "#", "[")
+End Function
+
+Private Function ConvertDaoLikePatternToAnsi92(ByVal DaoPattern As String) As String
+
+   Dim Result As String
+   Dim Position As Long
+   Dim CharListEnd As Long
+
+   Position = 1
+   Do While Position <= Len(DaoPattern)
+
+      CharListEnd = 0
+      If Mid$(DaoPattern, Position, 1) = "[" Then
+         CharListEnd = InStr(Position + 1, DaoPattern, "]")
+      End If
+
+      If CharListEnd > 0 Then
+         Result = Result & ConvertDaoCharListToAnsi92(Mid$(DaoPattern, Position + 1, CharListEnd - Position - 1))
+         Position = CharListEnd + 1
+      Else
+         Result = Result & ConvertDaoLikeCharToAnsi92(Mid$(DaoPattern, Position, 1))
+         Position = Position + 1
+      End If
+
+   Loop
+
+   ConvertDaoLikePatternToAnsi92 = Result
+
+End Function
+
+Private Function ConvertDaoLikeCharToAnsi92(ByVal DaoChar As String) As String
+
+   Select Case DaoChar
+      Case "*"
+         ConvertDaoLikeCharToAnsi92 = SqlWildCardString
+      Case "?"
+         ConvertDaoLikeCharToAnsi92 = "_"
+      Case "#"
+         ConvertDaoLikeCharToAnsi92 = "[0-9]"
+      Case "[" ' literal in DAO syntax ("[" without closing "]")
+         ConvertDaoLikeCharToAnsi92 = "[[]"
+      Case Else
+         ConvertDaoLikeCharToAnsi92 = DaoChar
+   End Select
+
+End Function
+
+Private Function ConvertDaoCharListToAnsi92(ByVal DaoCharList As String) As String
+
+   Const DaoNegation As String = "!"
+   Const Ansi92Negation As String = "^"
+
+   If Left$(DaoCharList, 1) = DaoNegation Then
+      ConvertDaoCharListToAnsi92 = "[" & Ansi92Negation & Mid$(DaoCharList, 2) & "]"
+   ElseIf DaoCharList = Ansi92Negation Then
+      ConvertDaoCharListToAnsi92 = Ansi92Negation
+   ElseIf Left$(DaoCharList, 1) = Ansi92Negation Then
+      ' literal ^ in DAO: move it away from the first position, where ANSI-92 reads it as negation
+      ConvertDaoCharListToAnsi92 = "[" & Mid$(DaoCharList, 2) & Ansi92Negation & "]"
+   Else
+      ConvertDaoCharListToAnsi92 = "[" & DaoCharList & "]"
+   End If
+
 End Function
 
 Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, ByVal FieldDataType As SqlFieldDataType, _

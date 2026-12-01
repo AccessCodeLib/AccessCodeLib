@@ -51,6 +51,9 @@ SqlTools.DAO.ConvertToSqlText(Value, SQL_Boolean)
   `>=` or `<=`. Use the parameter `IgnoreValue` for further values that should not filter (e.g. 0 or "*").
 - DAO dialect: `SQL_Like` without a wildcard (`*`, `?`, `#`, `[...]`) in the value creates `=` (Jet/ACE uses an
   index then); escaped characters such as `[*]` or `[?]` count as literals. Other dialects keep `Like`.
+- Like filter values are written in DAO syntax (`*`, `?`, `#`, `[...]`, `[!...]`) for every dialect. For T-SQL they
+  are converted: `*` -> `%`, `?` -> `_`, `#` -> `[0-9]`, `[!...]` -> `[^...]`. `%` and `_` stay T-SQL wildcards;
+  search a literal `%` or `_` with `[%]`/`[_]`.
 - `SQL_Add_WildCardSuffix` with dates and `<=`/`Between` includes the whole day of the end date.
 - Field names are inserted as they are: never pass user input as field name.
 - For executing insert/update/delete statements prefer parameter queries (see [dao-data-access.md](dao-data-access.md)).
