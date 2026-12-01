@@ -138,6 +138,14 @@ End Sub
 'AccUnit:Row(2+2048, 12, Null, Null, "F >= 12 And F < 13").Name("Equal+*")
 'AccUnit:Row(512, 123, Null, Null, "F >= 123").Name("Between+V2=Null")
 'AccUnit:Row(512, Null, 456, Null, "F <= 456").Name("Between+V1=Null")
+'AccUnit:Row(512+2048, Null, 45, Null, "F < 46").Name("Between+WildCardSuffix+V1=Null")
+'AccUnit:Row(512+2048, 12, 45, Null, "F >= 12 And F < 46").Name("Between+WildCardSuffix")
+'AccUnit:Row(512+2048, 12, Null, Null, "F >= 12").Name("Between+WildCardSuffix+V2=Null")
+'AccUnit:Row(2+4+2048, -5, Null, Null, "F <= -5").Name("Equal+LessThan+WildCardSuffix negative")
+'AccUnit:Row(2+4+2048, -5.3, Null, Null, "F <= -5.3").Name("Equal+LessThan+WildCardSuffix negative decimal")
+'AccUnit:Row(2+2048, -5, Null, Null, "F > -6 And F <= -5").Name("Equal+WildCardSuffix negative")
+'AccUnit:Row(512+2048, Null, -5, Null, "F <= -5").Name("Between+WildCardSuffix+V1=Null negative")
+'AccUnit:Row(512+2048, -10, -5, Null, "F >= -10 And F <= -5").Name("Between+WildCardSuffix negative")
 'AccUnit:Row(2, ">123", Null, Null, "F > 123").Name("Rel op in value: >")
 'AccUnit:Row(2, "{Null}", "{Empty}", Null, "F Is Null").Name("Rel op in value: Is Null")
 'AccUnit:Row(2, "1-4", Null, Null, "F Between 1 And 4").Name("Rel op in value: a-b")
@@ -183,6 +191,11 @@ End Sub
 'AccUnit:Row(512+2048, Null, System.Convert.ToDateTime("2014-07-18"), Null, "F < #2014-07-19#", "F < '20140719'").Name("Between+WildCardSuffix+V1=Null")
 'AccUnit:Row(512, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F >= #2014-05-16#", "F >= '20140516'").Name("Between+V2=Null")
 'AccUnit:Row(512+2048, System.Convert.ToDateTime("2014-05-16"), Null, Null, "F >= #2014-05-16#", "F >= '20140516'").Name("Between+WildCardSuffix+V2=Null")
+'AccUnit:Row(2+4+2048, System.Convert.ToDateTime("2014-05-16 10:00"), Null, Null, "F < #2014-05-17#", "F < '20140517'").Name("Equal+LessThan+WildCardSuffix with time before noon")
+'AccUnit:Row(2+4+2048, System.Convert.ToDateTime("2014-05-16 14:30"), Null, Null, "F < #2014-05-17#", "F < '20140517'").Name("Equal+LessThan+WildCardSuffix with time after noon")
+'AccUnit:Row(2+2048, System.Convert.ToDateTime("2014-05-16 14:30"), Null, Null, "F >= #2014-05-16# And F < #2014-05-17#", "F >= '20140516' And F < '20140517'").Name("Equal+WildCardSuffix with time after noon")
+'AccUnit:Row(512+2048, System.Convert.ToDateTime("2014-05-16"), System.Convert.ToDateTime("2014-07-18 15:00"), Null, "F >= #2014-05-16# And F < #2014-07-19#", "F >= '20140516' And F < '20140719'").Name("Between+WildCardSuffix with time")
+'AccUnit:Row(512+2048, Null, System.Convert.ToDateTime("2014-07-18 15:00"), Null, "F < #2014-07-19#", "F < '20140719'").Name("Between+WildCardSuffix+V1=Null with time")
 Public Sub BuildCriteria_DateFilter( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
                            ByVal FilterValue As Variant, ByVal FilterValue2 As Variant, ByVal IgnoreValue As Variant, _

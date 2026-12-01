@@ -55,7 +55,10 @@ SqlTools.DAO.ConvertToSqlText(Value, SQL_Boolean)
   are converted: `*` -> `%`, `?` -> `_`, `#` -> `[0-9]`, `[!...]` -> `[^...]`. `%` and `_` stay T-SQL wildcards;
   search a literal `%` or `_` with `[%]`/`[_]`.
 - `SQL_Add_WildCardSuffix` with dates and `<=`/`Between` includes the whole day of the end date, also with
-  `SQL_Between` and only the end date (`F < #end+1#`). Without the suffix, only the end date gives `F <= #end#`.
+  `SQL_Between` and only the end date (`F < #end+1#`); a time in the end date is ignored. Without the suffix,
+  only the end date gives `F <= #end#`.
+- `SQL_Add_WildCardSuffix` with numbers includes following digits: `45` -> `F < 46` (also with only the end value),
+  `= -5` -> `F > -6 And F <= -5`, `<= -5` -> `F <= -5`.
 - Field names are inserted as they are: never pass user input as field name.
 - For executing insert/update/delete statements prefer parameter queries (see [dao-data-access.md](dao-data-access.md)).
   SqlTools is meant for dynamic criteria (form/report filter, `WhereCondition` of `DoCmd.OpenForm`/`OpenReport`,

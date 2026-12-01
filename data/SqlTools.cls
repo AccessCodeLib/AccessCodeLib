@@ -981,7 +981,7 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
          Else ' Consider the whole day ... FieldName >= DateValue and FieldName < DateAdd("d", 1, FilterValue))
             Criteria = BuildCriteria(FieldName, FieldDataType, SQL_GreaterThan + SQL_Equal, FilterValue, , , False) & _
                             SqlAndConcatString & _
-                            BuildCriteria(FieldName, FieldDataType, SQL_LessThan, DateAdd("d", 1, CDate(CLng(CDate(FilterValue)))), , , False)
+                            BuildCriteria(FieldName, FieldDataType, SQL_LessThan, GetNextDayStart(FilterValue), , , False)
             TryBuildWildCardSuffixOrPreBuildParams = True
             Exit Function
          End If
@@ -989,24 +989,16 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
          If (RelationalOperator And SQL_Equal) = SQL_Equal Then
             RelationalOperator = RelationalOperator - SQL_Equal
          End If
-         FilterValue = DateAdd("d", 1, CDate(CLng(CDate(FilterValue))))
+         FilterValue = GetNextDayStart(FilterValue)
       End If
    ElseIf FieldDataType = SQL_Numeric Then
       If (RelationalOperator And SQL_LessThan) = 0 Then ' no < daher:  >, >= or only =
          If (RelationalOperator And SQL_GreaterThan) = SQL_GreaterThan Then
-            If FilterValue Like "*[,.]*[*]" Then
-               FilterValue = Replace(FilterValue, "*", 0)
-            ElseIf FilterValue Like "*[*]" Then
-               FilterValue = Replace(FilterValue, "*", vbNullString)
-            End If
+            FilterValue = RemoveNumericWildCard(FilterValue)
             ' change nothing => >= Number  / SQL_Add_WildCardSuffix is not logical
          Else ' Consider following decimal values ... FieldName >= Number and FieldName < (Number + x)
-            If FilterValue Like "-*[*]" Then
-               If FilterValue Like "*[,.]*[*]" Then
-                  FilterValue2 = Replace(FilterValue, "*", 0)
-               Else
-                  FilterValue2 = Replace(FilterValue, "*", vbNullString)
-               End If
+            If IsNegativeNumber(FilterValue) Then ' -5 covers -5.x: > -6 and <= -5
+               FilterValue2 = RemoveNumericWildCard(FilterValue)
                Criteria1 = BuildCriteria(FieldName, FieldDataType, SQL_GreaterThan, GetNextDigitNumber(FilterValue, True), , Null, False)
                Criteria2 = BuildCriteria(FieldName, FieldDataType, SQL_LessThan + SQL_Equal, FilterValue2, , Null, False)
             Else
@@ -1017,12 +1009,34 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
             TryBuildWildCardSuffixOrPreBuildParams = True
             Exit Function
          End If
+      ElseIf IsNegativeNumber(FilterValue) Then ' -5 covers -5.x => the value itself is the upper bound
+         FilterValue = RemoveNumericWildCard(FilterValue)
       Else
          If (RelationalOperator And SQL_Equal) = SQL_Equal Then
             RelationalOperator = RelationalOperator - SQL_Equal
          End If
          FilterValue = GetNextDigitNumber(FilterValue)
       End If
+   End If
+
+End Function
+
+Private Function GetNextDayStart(ByVal Value As Variant) As Date
+   GetNextDayStart = DateAdd("d", 1, DateValue(CDate(Value)))
+End Function
+
+Private Function IsNegativeNumber(ByVal Value As Variant) As Boolean
+   IsNegativeNumber = (Left$(Trim$(CStr(Value)), 1) = "-")
+End Function
+
+Private Function RemoveNumericWildCard(ByVal Value As Variant) As Variant
+
+   If Value Like "*[,.]*[*]" Then
+      RemoveNumericWildCard = Replace(Value, "*", 0)
+   ElseIf Value Like "*[*]" Then
+      RemoveNumericWildCard = Replace(Value, "*", vbNullString)
+   Else
+      RemoveNumericWildCard = Value
    End If
 
 End Function
@@ -1333,11 +1347,8 @@ Private Function TryBuildBetweenCriteria(ByRef FieldName As String, ByVal FieldD
    If IsNull(FilterValue2) Or IsMissing(FilterValue2) Or ValuesAreEqual(FieldDataType, FilterValue2, IgnoreValue) Then
       RelationalOperator = SQL_GreaterThan + SQL_Equal
    ElseIf IsNull(FilterValue) Or ValuesAreEqual(FieldDataType, FilterValue, IgnoreValue) Then
-      If FieldDataType = SQL_Date Then ' keep suffix: include the whole end date as with both values
-         RelationalOperator = SQL_LessThan + SQL_Equal + (RelationalOperator And SQL_Add_WildCardSuffix)
-      Else
-         RelationalOperator = SQL_LessThan + SQL_Equal
-      End If
+      ' keep suffix: include the end value (whole day, following digits) as with both values
+      RelationalOperator = SQL_LessThan + SQL_Equal + (RelationalOperator And SQL_Add_WildCardSuffix)
       FilterValue = FilterValue2
       FilterValue2 = GetCheckedIgnoreValue(IgnoreValue)
    ElseIf (FieldDataType And SQL_Date) = SQL_Date And (RelationalOperator And SQL_Add_WildCardSuffix) Then
