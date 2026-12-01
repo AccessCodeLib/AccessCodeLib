@@ -4652,11 +4652,11 @@
           "signature": "Enum SqlDialect"
         },
         {
-          "signature": "Function FromDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools",
+          "signature": "Function FromDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools",
           "summary": "Create a new instance with basic settings of the selected dialect"
         },
         {
-          "signature": "Function Clone(Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools",
+          "signature": "Function Clone(Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools",
           "summary": "Create a new instance with basic settings of the current instance."
         },
         {
