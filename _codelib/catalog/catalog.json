@@ -5579,7 +5579,9 @@
         "form/filter/FilterControlManager_DotNetLib.cls"
       ],
       "references": [],
-      "tests": [],
+      "tests": [
+        "_test/form/filter/FilterControlManagerTests.cls"
+      ],
       "examples": [],
       "executes": [],
       "publicMembers": [
@@ -8447,15 +8449,34 @@
     },
     {
       "path": "_codelib/recipes/filter-form.md",
-      "title": "Search form with filter controls",
+      "title": "Build a dynamic filter string from form controls",
       "keywords": [
+        "filter controls",
+        "filter fields",
+        "filter bar",
+        "dynamic filter",
+        "filter criteria",
+        "WHERE clause from form fields",
+        "apply filter",
+        "reset filter",
+        "auto filter",
+        "several lists",
+        "subforms",
+        "record source",
+        "list box",
+        "like with wildcards",
+        "filter string builder",
         "search form",
         "filter form",
         "unbound filter controls",
         "form header filter",
-        "auto filter",
         "continuous form",
         "subform filter",
+        "Filterfelder",
+        "Filterleiste",
+        "dynamischer Filter",
+        "Filter aus Steuerelementen",
+        "Filterkriterien aus Formularfeldern",
         "Suchformular",
         "Filterformular",
         "ungebundene Steuerelemente",
@@ -8464,10 +8485,13 @@
         "Unterformular filtern"
       ],
       "imports": [
-        "form/filter/FilterControlManager.cls"
+        "form/filter/FilterControlManager.cls",
+        "data/FilterStringBuilder.cls"
       ],
       "files": [
         "form/filter/FilterControlManager.cls",
+        "data/FilterStringBuilder.cls",
+        "_test/form/filter/FilterControlManagerTests.cls",
         "_test/form/filter/FilterControlCollectionTests.cls",
         "_test/form/filter/FilterControlTestForm.frm"
       ]

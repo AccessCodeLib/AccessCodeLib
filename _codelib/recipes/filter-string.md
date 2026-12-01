@@ -3,6 +3,9 @@
 Keywords: filter string, WHERE clause, several conditions, AND/OR groups, IN list, sub-select, EXISTS, search criteria,
 Filterstring, mehrere Bedingungen, Suchkriterien, Bedingungsgruppen, Unterabfrage
 
+Filter values from the controls of a form: see [filter-form.md](filter-form.md) (variant A FilterControlManager or
+variant B FilterStringBuilder in the form module). This recipe builds a filter from values in code.
+
 ## Import
 
 - `data/FilterStringBuilder.cls` (uses `data/SqlTools.cls` and `text/StringCollection.cls`)
@@ -10,21 +13,24 @@ Filterstring, mehrere Bedingungen, Suchkriterien, Bedingungsgruppen, Unterabfrag
 ## Usage
 
 ```vba
-Dim FilterString As String
+Public Function BuildOrderFilter(ByVal StatusID As Variant, ByVal DateFrom As Variant, ByVal DateTo As Variant, _
+                                 ByVal SearchText As Variant) As String
 
-With New FilterStringBuilder
-   Set .SqlTool = SqlTools.DAO            ' SQL dialect (DAO/Jet/ACE); SqlTools.TSql for SQL Server
+   With New FilterStringBuilder
+      Set .SqlTool = SqlTools.DAO            ' SQL dialect (DAO/Jet/ACE); SqlTools.TSql for SQL Server
 
-   .Add "StatusID", SQL_Numeric, SQL_Equal, Me.cboStatus.Value                        ' Null => ignored
-   .Add "OrderDate", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtFrom.Value, Me.txtTo.Value
+      .Add "StatusID", SQL_Numeric, SQL_Equal, StatusID                                  ' Null => ignored
+      .Add "OrderDate", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, DateFrom, DateTo
 
-   With .NewConditionGroup(SQL_Or)                                                    ' (... Or ...)
-      .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtSearch.Value
-      .Add "FirstName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtSearch.Value
+      With .NewConditionGroup(SQL_Or)                                                    ' (... Or ...)
+         .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, SearchText
+         .Add "FirstName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, SearchText
+      End With
+
+      BuildOrderFilter = .ToString           ' conditions combined with And (default)
    End With
 
-   FilterString = .ToString               ' conditions combined with And (default)
-End With
+End Function
 ```
 
 Further options:
@@ -48,7 +54,7 @@ FilterString = .ToString(SQL_Or)          ' or combine with Or
 
 ## Notes
 
-- Empty values (`Null`) do not create a condition, so the builder can be filled directly from unbound search controls.
+- Empty values (`Null`) do not create a condition, so optional parameters can be passed as they are.
 - Set `.SqlTool` explicitly. Without it a clone of the global `SqlTools` default instance is used, which has no SQL
   dialect configured.
 - Parameters of `.Add` are the same as `SqlTools.BuildCriteria` (see [sql-criteria.md](sql-criteria.md)).
@@ -56,5 +62,5 @@ FilterString = .ToString(SQL_Or)          ' or combine with Or
 
 ## See also
 
-- [filter-form.md](filter-form.md) - the same with form controls and automatic filtering
+- [filter-form.md](filter-form.md) - filter string from form controls (FilterControlManager or FilterStringBuilder)
 - `_examples/data/FilterStringBuilder_Examples.bas`, tests `_test/data/FilterStringBuilderTests.cls`

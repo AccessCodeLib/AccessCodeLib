@@ -99,6 +99,8 @@ End Sub
 'AccUnit:Row(1+2+8, "a", Null, Null, "F < 'a'", "F < 'a'").Name("Not >=")
 'AccUnit:Row(67586, "a", Null, Null, "F = 'a*'", "F = 'a%'").Name("Equal + SQL_Add_WildCardSuffix + SQL_UseLikeBehavior")
 'AccUnit:Row(65538, "a?", Null, Null, "F = 'a?'", "F = 'a_'").Name("Equal + SQL_UseLikeBehavior + ?")
+'AccUnit:Row(256+8192, "Mue* ; Mc*", Null, Null, "F Like 'Mue*' Or F Like 'Mc*'", "F Like 'Mue%' Or F Like 'Mc%'").Name("Like+SplitValueToArray")
+'AccUnit:Row(256+2048+4096+8192, "urgent + phone", Null, Null, "F Like '*urgent*' And F Like '*phone*'", "F Like '%urgent%' And F Like '%phone%'").Name("Like+WildCardSuffix+Prefix+SplitValueToArray And")
 Public Sub BuildCriteria_TextFilter( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
                            ByVal FilterValue As Variant, ByVal FilterValue2 As Variant, ByVal IgnoreValue As Variant, _
@@ -155,6 +157,9 @@ End Sub
 'AccUnit:Row(2, "{Null}", "{Empty}", Null, "F Is Null").Name("Rel op in value: Is Null")
 'AccUnit:Row(2, "1-4", Null, Null, "F Between 1 And 4").Name("Rel op in value: a-b")
 'AccUnit:Row(2, "1-4*", Null, Null, "F >= 1 And F < 5").Name("Rel op in value: a-b*")
+'AccUnit:Row(2, "10..20", Null, Null, "F Between 10 And 20").Name("Rel op in value: a..b")
+'AccUnit:Row(2, "<=100", Null, Null, "F <= 100").Name("Rel op in value: <=")
+'AccUnit:Row(2, "1,5*", Null, Null, "F >= 1.5 And F < 1.6").Name("Rel op in value: decimal*")
 'AccUnit:Row(2, "*", Null, Null, "F Is Not Null").Name("* => Not Null")
 'AccUnit:Row(2+16384, "{@<>5}", Null, Null, "F<>5").Name("manually expression")
 Public Sub BuildCriteria_NumericFilter( _

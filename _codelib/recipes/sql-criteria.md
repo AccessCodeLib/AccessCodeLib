@@ -3,6 +3,9 @@
 Keywords: dynamic SQL, WHERE, criteria, filter string, SQL injection, date literal, text literal, quotes,
 Kriterium, Filter, dynamisches SQL, Datum im SQL, Hochkomma, SQL-Injection
 
+Single criteria and SQL literals. Filter string from several form controls: [filter-form.md](filter-form.md);
+several conditions in code: [filter-string.md](filter-string.md).
+
 ## Import
 
 - `data/SqlTools.cls`
@@ -67,6 +70,6 @@ SqlTools.DAO.ConvertToSqlText(Value, SQL_Boolean)
 ## See also
 
 - [filter-string.md](filter-string.md) - several conditions and condition groups
-- [filter-form.md](filter-form.md) - search form with filter controls
+- [filter-form.md](filter-form.md) - dynamic filter string from form controls
 - `_examples/data/SqlTools_BuildCriteria_Examples.bas`, tests `_test/data/SqlToolsTests.cls`,
   `_test/data/SqlToolsBuildCriteriaTests.cls`

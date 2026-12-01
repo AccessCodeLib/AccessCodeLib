@@ -18,7 +18,7 @@ Task-oriented guides: modules to import, usage code, notes.
 - `_codelib/recipes/dao-data-access.md` - DAO data access: parameter queries, lookups, transactions | import: `data/dao/DaoHandler.cls`, `data/dao/DaoTransactionHandler.cls`
 - `_codelib/recipes/export-to-excel-or-pdf.md` - Export data to Excel, report to PDF | import: `api/office/excel/modExcel_Tools.bas`
 - `_codelib/recipes/file-dialogs-and-paths.md` - File and folder dialogs, paths, temp files | import: `file/FileTools.bas`
-- `_codelib/recipes/filter-form.md` - Search form with filter controls | import: `form/filter/FilterControlManager.cls`
+- `_codelib/recipes/filter-form.md` - Build a dynamic filter string from form controls | import: `form/filter/FilterControlManager.cls`, `data/FilterStringBuilder.cls`
 - `_codelib/recipes/filter-string.md` - Combine several filter conditions | import: `data/FilterStringBuilder.cls`
 - `_codelib/recipes/info-message.md` - Non-modal info message with auto close | import: `form/InfoMessageBox.cls`
 - `_codelib/recipes/open-file-or-url.md` - Open a file or URL, send mail, start a program | import: `api/winapi/WinApiShellTools.cls`
