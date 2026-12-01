@@ -56,6 +56,12 @@ End Sub
 'AccUnit:Row("N", 2, 2, "fctlTextFld", "1", "", Null, Null, "(N = 1)")
 'AccUnit:Row("D", 4, 512, "fctlDateFldMin", System.Convert.ToDateTime("2003-02-01"), "fctlDateFldMax", Null, Null, "(D >= #2003-02-01#)")
 'AccUnit:Row("D", 4, 512, "fctlDateFldMin", System.Convert.ToDateTime("2003-02-01"), "fctlDateFldMax", System.Convert.ToDateTime("2003-03-12"), Null, "(D Between #2003-02-01# And #2003-03-12#)")
+'AccUnit:Row("D", 4, 512+2048, "fctlDateFldMin", System.Convert.ToDateTime("2003-02-01"), "fctlDateFldMax", System.Convert.ToDateTime("2003-03-12"), Null, "(D >= #2003-02-01# And D < #2003-03-13#)")
+'AccUnit:Row("D", 4, 512+2048, "fctlDateFldMin", Null, "fctlDateFldMax", System.Convert.ToDateTime("2003-03-12"), Null, "(D < #2003-03-13#)")
+'AccUnit:Row("N", 2, 512, "fctlNumIntFld", 10, "fctlNumDecFld", Null, Null, "(N >= 10)")
+'AccUnit:Row("N", 2, 512, "fctlNumIntFld", Null, "fctlNumDecFld", 20, Null, "(N <= 20)")
+'AccUnit:Row("T", 3, 256+8192, "fctlTextFld", "Mue* ; Mc*", "", Null, Null, "(T Like 'Mue*' Or T Like 'Mc*')")
+'AccUnit:Row("N", 2, 2, "fctlTextFld", "10..20", "", Null, Null, "(N Between 10 And 20)")
 Public Sub Add_SetFilterControlValue_CheckSql(ByVal DataFieldName As String, ByVal DataType As SqlFieldDataType, ByVal RelationalOperator As SqlRelationalOperators, _
                ByVal ControlName As String, ByVal DataValue As Variant, _
                ByVal Control2Name As String, ByVal DataValue2 As Variant, ByVal IgnoreValue As Variant, _
@@ -71,7 +77,7 @@ Public Sub Add_SetFilterControlValue_CheckSql(ByVal DataFieldName As String, ByV
       Set Control2Ref = TestForm.Controls(Control2Name)
       Control2Ref.Value = DataValue2
    End If
- 
+   
    FilterCtrCol.Add DataFieldName, DataType, RelationalOperator, ControlRef, Control2Ref, IgnoreValue
    
    Actual = FilterCtrCol.CriteriaString(TestSqlTools)
