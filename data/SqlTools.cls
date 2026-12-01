@@ -131,9 +131,9 @@ End Enum
 '
 '---------------------------------------------------------------------------------------
 Public Function FromDialect(ByVal UseDialect As SqlDialect, _
-                     Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
-                     Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
-                     Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools
+                     Optional ByVal NewSqlDateFormat As String = vbNullString, _
+                     Optional ByVal NewSqlBooleanTrueString As String = vbNullString, _
+                     Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools
 
    Dim NewSlqToolsInstance As SqlTools
 
@@ -175,9 +175,9 @@ End Function
 '     NewInstance
 '
 '---------------------------------------------------------------------------------------
-Public Function Clone(Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
-                      Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
-                      Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools
+Public Function Clone(Optional ByVal NewSqlDateFormat As String = vbNullString, _
+                      Optional ByVal NewSqlBooleanTrueString As String = vbNullString, _
+                      Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools
 
    If Len(NewSqlDateFormat) = 0 Then NewSqlDateFormat = Me.SqlDateFormat
    If Len(NewSqlBooleanTrueString) = 0 Then NewSqlBooleanTrueString = Me.SqlBooleanTrueString
@@ -233,9 +233,9 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
-                     Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
-                     Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
-                     Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD)
+                     Optional ByVal NewSqlDateFormat As String = vbNullString, _
+                     Optional ByVal NewSqlBooleanTrueString As String = vbNullString, _
+                     Optional ByVal NewSqlWildCardString As String = vbNullString)
 
    Dim SqlFormat As SqlFormatSettings
 
@@ -253,7 +253,6 @@ Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
    If Len(NewSqlWildCardString) > 0 Then SqlFormat.SqlWildCardString = NewSqlWildCardString
 
    InitSqlFormat SqlFormat.SqlDateFormat, SqlFormat.SqlBooleanTrueString, SqlFormat.SqlWildCardString
-
 
 End Sub
 
