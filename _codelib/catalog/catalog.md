@@ -9,6 +9,23 @@ Modules: 120 | Packages: 1
 Legend: `uses` = direct dependencies (object names), `[P]` = predeclared class (usable without `New`),
 `same object name as` = variant, cannot be imported together (see description for the use case).
 
+## Recipes
+
+Task-oriented guides: modules to import, usage code, notes.
+
+- `_codelib/recipes/application-framework.md` - Application start with the ApplicationHandler framework | import: `base/_initApplication.bas`
+- `_codelib/recipes/backend-connection.md` - Backend connection (DAO, ODBC, ADODB) | import: `data/modDbConnection.bas`
+- `_codelib/recipes/dao-data-access.md` - DAO data access: parameter queries, lookups, transactions | import: `data/dao/DaoHandler.cls`, `data/dao/DaoTransactionHandler.cls`
+- `_codelib/recipes/export-to-excel-or-pdf.md` - Export data to Excel, report to PDF | import: `api/office/excel/modExcel_Tools.bas`
+- `_codelib/recipes/file-dialogs-and-paths.md` - File and folder dialogs, paths, temp files | import: `file/FileTools.bas`
+- `_codelib/recipes/filter-form.md` - Search form with filter controls | import: `form/filter/FilterControlManager.cls`
+- `_codelib/recipes/filter-string.md` - Combine several filter conditions | import: `data/FilterStringBuilder.cls`
+- `_codelib/recipes/info-message.md` - Non-modal info message with auto close | import: `form/InfoMessageBox.cls`
+- `_codelib/recipes/open-file-or-url.md` - Open a file or URL, send mail, start a program | import: `api/winapi/WinApiShellTools.cls`
+- `_codelib/recipes/sort-continuous-form.md` - Sort a continuous form by clicking on the column header | import: `form/sort/FormSortingExtension.cls`
+- `_codelib/recipes/sql-criteria.md` - Build SQL criteria and SQL literals safely | import: `data/SqlTools.cls`
+- `_codelib/recipes/text-functions.md` - Text functions (format, pad, trim, placeholders) | import: `text/StringTools.cls`, `text/StringCollection.cls`
+
 ## api/graphviz
 
 - `api/graphviz/GraphvizDOT.cls` (class) - Creates graphs with Graphviz: builds the DOT definition (nodes, connections, subgraphs, layout) and renders it to an image file or image map (Graphviz exe or OCX); main entry of the Graphviz package | uses: GraphvizDOTgraph, FileTools, modWinAPI, modWinAPI_Registry
