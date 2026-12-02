@@ -1220,9 +1220,12 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
    If ValueSplitted Then
 
       If CriteriaConcatString = SqlOrConcatString Then
-         If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
-            TryBuildSplitToArrayCriteria = True
-            Exit Function
+         ' Parts with + keep the split flag and become And groups: (a And b) Or c
+         If (RelationalOperator And SQL_SplitValueToArray) = 0 Then
+            If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
+               TryBuildSplitToArrayCriteria = True
+               Exit Function
+            End If
          End If
       End If
 

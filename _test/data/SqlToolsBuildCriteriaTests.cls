@@ -311,7 +311,10 @@ End Sub
 'AccUnit:Row(2, 1024+8192, "1;2;3", Null, "F In (1,2,3)").Name("Numeric")
 'AccUnit:Row(3, 1+1024+8192, "a;b", Null, "F Not In ('a','b')").Name("Not In")
 'AccUnit:Row(3, 1024+8192, "a;b", "b", "F In ('a')").Name("IgnoreValue")
-'AccUnit:Row(3, 1024+8192, "a+b;c", Null, "F In ('a+b','c')").Name("Mixed + and ; keeps the + part as one value")
+'AccUnit:Row(3, 1024+8192, "a;b", Null, "F In ('a','b')").Name("Or list only")
+'AccUnit:Row(3, 1024+8192, "a+b", Null, "F In ('a') And F In ('b')").Name("And list only")
+'AccUnit:Row(3, 1024+8192, "a+b;c", Null, "F In ('a') And F In ('b') Or F In ('c')").Name("Mixed + and ; reads as (a and b) or c")
+'AccUnit:Row(2, 1024+8192, "1+2;3", Null, "F In (1) And F In (2) Or F In (3)").Name("Mixed + and ; numeric")
 Public Sub BuildCriteria_InAndSplitValueToArrayOrList_InCriteria( _
                            ByVal FieldDataType As SqlFieldDataType, _
                            ByVal RelationalOperator As SqlRelationalOperators, _
@@ -332,6 +335,7 @@ End Sub
 'AccUnit:Row("a ;b; c", "F Like 'a*' Or F Like 'b*' Or F Like 'c*'")
 'AccUnit:Row(" a ; b ", "F Like 'a*' Or F Like 'b*'").Name("spaces around a split value")
 'AccUnit:Row(" a + b ", "F Like 'a*' And F Like 'b*'").Name("spaces around a split value with +")
+'AccUnit:Row("a+b;c", "F Like 'a*' And F Like 'b*' Or F Like 'c*'").Name("mixed + and ; reads as (a and b) or c")
 'AccUnit:Row("  a", "F Like '  a*'").Name("value without separator keeps its spaces")
 'AccUnit:Row("a", "F Like 'a*'")
 'AccUnit:Row(Null, "")
