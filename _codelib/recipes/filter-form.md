@@ -218,8 +218,8 @@ With `SQL_Add_WildCardSuffix` a number includes following digits: a fee up to `2
 
 ### d. Several values in one control
 
-`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And (also the words `or`/`and`); spaces around the
-separators do not matter.
+`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And; spaces around the separators do not matter.
+For numbers and dates the words `or`/`and` split as well; in text they are ordinary words.
 
 ```vba
 .Add "LastName", SQL_Text, SQL_Like + SQL_SplitValueToArray, Me.txtLastName

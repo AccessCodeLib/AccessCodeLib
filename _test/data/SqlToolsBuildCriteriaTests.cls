@@ -223,6 +223,8 @@ End Sub
 
 'AccUnit:Row(2, "01.12.2023-05.12.2023", Null, Null, "F Between #2023-12-01# And #2023-12-05#", "F Between '20231201' And '20231205'").Name("1.- 5.12.")
 'AccUnit:Row(2, "<=2023-12-10", Null, Null, "F <= #2023-12-10#", "F <= '20231210'").Name("<=2023-12-10")
+'AccUnit:Row(2+8192, ">=2023-12-01 and <=2023-12-10", Null, Null, "F >= #2023-12-01# And F <= #2023-12-10#", "F >= '20231201' And F <= '20231210'").Name("SplitValueToArray with and")
+'AccUnit:Row(2+8192, "<=2023-12-01 or >=2023-12-10", Null, Null, "F <= #2023-12-01# Or F >= #2023-12-10#", "F <= '20231201' Or F >= '20231210'").Name("SplitValueToArray with or")
 Public Sub BuildCriteria_DateFilter_SpecialFeatures( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
                            ByVal FilterValue As Variant, ByVal FilterValue2 As Variant, ByVal IgnoreValue As Variant, _
@@ -306,9 +308,9 @@ Public Sub BuildCriteria_InAndSplitValueToArray( _
 
 End Sub
 
-'AccUnit:Row("*a and *b AND *c", "F Like '*a*' And F Like '*b*' And F Like '*c*'")
+'AccUnit:Row("*a and *b AND *c", "F Like '*a and *b AND *c*'").Name("and is an ordinary word in text")
 'AccUnit:Row("*a + *b + *c", "F Like '*a*' And F Like '*b*' And F Like '*c*'")
-'AccUnit:Row("a or b or c", "F Like 'a*' Or F Like 'b*' Or F Like 'c*'")
+'AccUnit:Row("a or b or c", "F Like 'a or b or c*'").Name("or is an ordinary word in text")
 'AccUnit:Row("a ;b; c", "F Like 'a*' Or F Like 'b*' Or F Like 'c*'")
 'AccUnit:Row("a", "F Like 'a*'")
 'AccUnit:Row(Null, "")
