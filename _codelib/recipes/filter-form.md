@@ -14,10 +14,14 @@ string as often as needed: form or subform filter, several lists each with its o
 ## Import
 
 - `form/filter/FilterControlManager.cls` - variant A: register the controls; auto filter, apply, reset and change
-  events are built in. Shortest way when the values come from controls. Dependencies are added by the import
-  (FilterControlCollection, FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools, StringCollection).
+  events are built in. The normal case for a filter bar with auto filter, apply and reset buttons. Dependencies are
+  added by the import (FilterControlCollection, FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools,
+  StringCollection).
 - `data/FilterStringBuilder.cls` - variant B: a function of the form module reads `Me.<control>` and returns
-  `.ToString`; the form calls it itself (button, AfterUpdate, code). For forms that control the flow themselves.
+  `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. for complex criteria that are put together
+  at runtime with `Select Case` or `If`.
+
+Input checks, messages and several lists work in both variants (see a and b); they are no reason for variant B.
 
 The ACLib FilterFormWizard add-in generates the code of both variants for a form; the code below follows its
 structure.
@@ -81,12 +85,32 @@ Private Sub SetApplyFilterSignal()
 End Sub
 
 Private Sub ApplyFilter(ByVal NewFilterString As String)
+   If Not FilterInputIsValid() Then Exit Sub   ' reports invalid input; the list stays unchanged
    With Me                      ' or Me.sfrMembers.Form; several lists: see b
       .Filter = NewFilterString
       .FilterOn = (Len(.Filter) > 0)
    End With
    Me.cmdApplyFilter.FontBold = False
 End Sub
+
+' Checks and preconditions before the filter is applied belong here; invalid input leaves the list unchanged
+Private Function FilterInputIsValid() As Boolean
+   Dim InputError As String
+   InputError = GetFilterInputError()
+   If Len(InputError) > 0 Then
+      MsgBox InputError, vbExclamation
+      Exit Function
+   End If
+   FilterInputIsValid = True
+End Function
+
+' Friend: readable from tests (no dialog)
+Friend Function GetFilterInputError() As String
+   If IsNull(Me.txtMemberSinceFrom.Value) Or IsNull(Me.txtMemberSinceTo.Value) Then Exit Function
+   If Me.txtMemberSinceFrom.Value > Me.txtMemberSinceTo.Value Then
+      GetFilterInputError = "Member since: 'from' must not be after 'to'."
+   End If
+End Function
 
 Private Sub RemoveFilter()
 '  FilterControlManager.RemoveFilter "1=0"  ' 1=0: show no records
@@ -114,6 +138,7 @@ Private Sub RefreshFilter()
 End Sub
 
 Private Sub ApplyFilter(ByVal NewFilterString As String)   ' as in variant A
+   If Not FilterInputIsValid() Then Exit Sub                ' check input as in variant A
    With Me
       .Filter = NewFilterString
       .FilterOn = (Len(.Filter) > 0)
@@ -295,8 +320,9 @@ End Sub                                          ' variant B: RemoveFilterValues
 
 An AccUnit test class opens the form hidden, sets the controls and reads the filter string directly: variant A via
 the `Friend` property `FilterControlManager` (`CreateFilterString`), variant B via the `Friend` function
-`GetFilterString`. Messages (e.g. an error of the data layer) are shown only by the event handlers such as
-`cmdApplyFilter_Click`, not by the code that builds or applies the filter string, so the tests run without dialogs.
+`GetFilterString`. Messages are shown only by the event handlers such as `cmdApplyFilter_Click` (e.g. an error of the
+data layer) and by `FilterInputIsValid`; the check itself (`GetFilterInputError`) and the code that builds the filter
+string show none, so the tests run without dialogs.
 
 ```vba
 Private m_Form As Form_fFilterFormPattern
@@ -325,6 +351,13 @@ Public Sub ShowLongTermMembers_5Years_SetsFormFilter()
    m_Form.ShowLongTermMembers 5
 
    Assert.That m_Form.Filter, Iz.EqualTo(Expected)
+End Sub
+
+Public Sub GetFilterInputError_FromAfterTo_ReturnsMessage()
+   m_Form.txtMemberSinceFrom.Value = #12/31/2023#
+   m_Form.txtMemberSinceTo.Value = #1/1/2020#
+
+   Assert.That Len(m_Form.GetFilterInputError) > 0, Iz.EqualTo(True)
 End Sub
 
 Public Sub FilterString_EmptyControls_ReturnsEmptyString()

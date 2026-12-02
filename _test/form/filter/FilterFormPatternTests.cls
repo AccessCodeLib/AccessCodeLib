@@ -78,6 +78,24 @@ Public Sub FilterString_EmptyControls_ReturnsEmptyString()
 
 End Sub
 
+Public Sub GetFilterInputError_FromAfterTo_ReturnsMessage()
+
+   m_Form.fctlDateFldMin.Value = #12/31/2023#
+   m_Form.fctlDateFldMax.Value = #1/1/2020#
+
+   Assert.That Len(m_Form.GetFilterInputError) > 0, Iz.EqualTo(True)
+
+End Sub
+
+Public Sub GetFilterInputError_ValidRange_ReturnsEmptyString()
+
+   m_Form.fctlDateFldMin.Value = #1/1/2020#
+   m_Form.fctlDateFldMax.Value = #12/31/2023#
+
+   Assert.That m_Form.GetFilterInputError, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
+
+End Sub
+
 Public Sub ApplyFilter_ValueSetByCode_SetsFormFilter()
 
    m_Form.fctlTextFld.Value = "abc"
