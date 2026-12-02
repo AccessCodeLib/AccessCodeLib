@@ -85,7 +85,6 @@ Private Sub SetApplyFilterSignal()
 End Sub
 
 Private Sub ApplyFilter(ByVal NewFilterString As String)
-   If Not FilterInputIsValid() Then Exit Sub   ' reports invalid input; the list stays unchanged
    With Me                      ' or Me.sfrMembers.Form; several lists: see b
       .Filter = NewFilterString
       .FilterOn = (Len(.Filter) > 0)
@@ -93,23 +92,29 @@ Private Sub ApplyFilter(ByVal NewFilterString As String)
    Me.cmdApplyFilter.FontBold = False
 End Sub
 
-' Checks and preconditions before the filter is applied belong here; invalid input leaves the list unchanged
-Private Function FilterInputIsValid() As Boolean
-   Dim InputError As String
-   InputError = GetFilterInputError()
-   If Len(InputError) > 0 Then
-      MsgBox InputError, vbExclamation
-      Exit Function
-   End If
-   FilterInputIsValid = True
-End Function
+' Check input where it is entered: Cancel keeps the old value, so the filter is not changed (also with AutoFilterOn).
+' The check stays in the form; no own class is needed to test it (see h).
+Private Sub txtMemberSinceFrom_BeforeUpdate(Cancel As Integer)
+   Dim CheckMessage As String
+   Cancel = Not CheckMemberSinceRange(CheckMessage)
+   If Cancel Then MsgBox CheckMessage, vbExclamation
+End Sub
+
+Private Sub txtMemberSinceTo_BeforeUpdate(Cancel As Integer)
+   Dim CheckMessage As String
+   Cancel = Not CheckMemberSinceRange(CheckMessage)
+   If Cancel Then MsgBox CheckMessage, vbExclamation
+End Sub
 
 ' Friend: readable from tests (no dialog)
-Friend Function GetFilterInputError() As String
-   If IsNull(Me.txtMemberSinceFrom.Value) Or IsNull(Me.txtMemberSinceTo.Value) Then Exit Function
-   If Me.txtMemberSinceFrom.Value > Me.txtMemberSinceTo.Value Then
-      GetFilterInputError = "Member since: 'from' must not be after 'to'."
+Friend Function CheckMemberSinceRange(ByRef CheckMessage As String) As Boolean
+   If Not IsNull(Me.txtMemberSinceFrom.Value) And Not IsNull(Me.txtMemberSinceTo.Value) Then
+      If Me.txtMemberSinceFrom.Value > Me.txtMemberSinceTo.Value Then
+         CheckMessage = "Member since: 'from' must not be after 'to'."
+         Exit Function
+      End If
    End If
+   CheckMemberSinceRange = True
 End Function
 
 Private Sub RemoveFilter()
@@ -137,8 +142,9 @@ Private Sub RefreshFilter()
    ApplyFilter GetFilterString()
 End Sub
 
+' input checks: BeforeUpdate of the controls as in variant A
+
 Private Sub ApplyFilter(ByVal NewFilterString As String)   ' as in variant A
-   If Not FilterInputIsValid() Then Exit Sub                ' check input as in variant A
    With Me
       .Filter = NewFilterString
       .FilterOn = (Len(.Filter) > 0)
@@ -320,9 +326,11 @@ End Sub                                          ' variant B: RemoveFilterValues
 
 An AccUnit test class opens the form hidden, sets the controls and reads the filter string directly: variant A via
 the `Friend` property `FilterControlManager` (`CreateFilterString`), variant B via the `Friend` function
-`GetFilterString`. Messages are shown only by the event handlers such as `cmdApplyFilter_Click` (e.g. an error of the
-data layer) and by `FilterInputIsValid`; the check itself (`GetFilterInputError`) and the code that builds the filter
-string show none, so the tests run without dialogs.
+`GetFilterString`. Messages (e.g. invalid input, an error of the data layer) are shown only by the event handlers such
+as `txtMemberSinceTo_BeforeUpdate` or `cmdApplyFilter_Click`, not by the code that checks the input or builds and
+applies the filter string, so the tests run without dialogs. Input checks are tested the same way
+(`CheckMemberSinceRange`): forms are testable, logic needs no own class only to be tested.
+Values set by code (see g) raise no BeforeUpdate: the code that sets them is responsible for valid values.
 
 ```vba
 Private m_Form As Form_fFilterFormPattern
@@ -353,11 +361,13 @@ Public Sub ShowLongTermMembers_5Years_SetsFormFilter()
    Assert.That m_Form.Filter, Iz.EqualTo(Expected)
 End Sub
 
-Public Sub GetFilterInputError_FromAfterTo_ReturnsMessage()
+Public Sub CheckMemberSinceRange_FromAfterTo_ReturnsFalseWithMessage()
+   Dim CheckMessage As String
    m_Form.txtMemberSinceFrom.Value = #12/31/2023#
    m_Form.txtMemberSinceTo.Value = #1/1/2020#
 
-   Assert.That Len(m_Form.GetFilterInputError) > 0, Iz.EqualTo(True)
+   Assert.That m_Form.CheckMemberSinceRange(CheckMessage), Iz.EqualTo(False)
+   Assert.That Len(CheckMessage) > 0, Iz.EqualTo(True)
 End Sub
 
 Public Sub FilterString_EmptyControls_ReturnsEmptyString()

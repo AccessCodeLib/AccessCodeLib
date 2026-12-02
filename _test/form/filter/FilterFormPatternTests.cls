@@ -78,21 +78,24 @@ Public Sub FilterString_EmptyControls_ReturnsEmptyString()
 
 End Sub
 
-Public Sub GetFilterInputError_FromAfterTo_ReturnsMessage()
+Public Sub CheckDateRange_FromAfterTo_ReturnsFalseWithMessage()
 
+   Dim CheckMessage As String
    m_Form.fctlDateFldMin.Value = #12/31/2023#
    m_Form.fctlDateFldMax.Value = #1/1/2020#
 
-   Assert.That Len(m_Form.GetFilterInputError) > 0, Iz.EqualTo(True)
+   Assert.That m_Form.CheckDateRange(CheckMessage), Iz.EqualTo(False)
+   Assert.That Len(CheckMessage) > 0, Iz.EqualTo(True)
 
 End Sub
 
-Public Sub GetFilterInputError_ValidRange_ReturnsEmptyString()
+Public Sub CheckDateRange_ValidRange_ReturnsTrue()
 
+   Dim CheckMessage As String
    m_Form.fctlDateFldMin.Value = #1/1/2020#
    m_Form.fctlDateFldMax.Value = #12/31/2023#
 
-   Assert.That m_Form.GetFilterInputError, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
+   Assert.That m_Form.CheckDateRange(CheckMessage), Iz.EqualTo(True)
 
 End Sub
 
