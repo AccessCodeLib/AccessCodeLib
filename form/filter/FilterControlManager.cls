@@ -24,6 +24,8 @@ Attribute VB_Exposed = False
 '  <license>_codelib/license.bas</license>
 '  <use>form/filter/FilterControlCollection.cls</use>
 '  <use>data/FilterStringBuilder.cls</use>
+'  <test>_test/form/filter/FilterControlManagerTests.cls</test>
+'  <test>_test/form/filter/FilterFormPatternTests.cls</test>
 '  <description>Builds a form filter from filter controls (e.g. in the form header) and applies or removes it, optionally on every change</description>
 '</codelib>
 '---------------------------------------------------------------------------------------

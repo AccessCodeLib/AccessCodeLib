@@ -8,6 +8,7 @@
 | with `<description>` tag | 120 |
 | header summary only | 0 |
 | no description | 0 |
+| Public members with description | 474 of 1604 |
 | Header issues | 1 |
 
 ## Header issues
@@ -25,3 +26,99 @@ Cannot be imported together; the description names the use case of each file.
 - `StringTools`: `text/StringTools.bas`, `text/StringTools.cls`
 
 ## Modules without `<description>` tag
+
+## Public members without description
+
+Members without a NaturalDocs comment block (`' Function: name` ...) directly above the declaration.
+
+- `api/graphviz/GraphvizDOT.cls`: 32 of 32 - DOT_GraphMode, DOT_RankDir, DOT_OutputGraphType, UseExe, DOTstring, ClearDOT, Init, RndSeed, DOTgraph, GraphMode, GraphName, GraphLabel, RankDir, InvisibleSubGraph, Node, Nodes, AddNode, AddConnection, ToBinaryGraph, TryGetGraphVizPathFromRegistry, ToTextGraph, ToPS, ToPNG, ToJPEG, ToGIF, ToSvg
+- `api/graphviz/GraphvizDOTconnection.cls`: 1 of 1 - DOTstring
+- `api/graphviz/GraphvizDOTgraph.cls`: 5 of 5 - DOTstring, Node, Nodes, AddNode, AddConnection
+- `api/graphviz/GraphvizDOTnode.cls`: 9 of 9 - ReceiveGraphvizSetting, LayoutMode, Label, Color, DOTstring, OptimizeDotLabel, GetGraphvizSetting
+- `api/office/excel/modExcel_Tools.bas`: 1 of 1 - RecordsetExcelExport
+- `api/pdfcreator/LibPdfCreatorComFactory.cls`: 3 of 3 - clsPDFCreator, clsPDFCreatorOptions, clsPDFCreatorError
+- `api/pdfcreator/LibPdfCreatorConverter.cls`: 4 of 4 - ConvertPdfCreatorError_ToLib, ConvertPdfCreatorError_ToCOM, ConvertPdfCreatorOption_ToLib, ConvertPdfCreatorOption_ToCOM
+- `api/pdfcreator/LibPdfCreatorEnums.cls`: 3 of 3 - LibPdfCreatorFileFormat, LibPdfCreatorOptionFlag, LibPdfCreatorErrorNumer
+- `api/pdfcreator/LibPdfCreatorError.cls`: 4 of 4 - Number, Description
+- `api/pdfcreator/LibPdfCreatorFactory.cls`: 1 of 1 - PdfCreatorInstance
+- `api/pdfcreator/LibPdfCreatorInstance.cls`: 82 of 82 - cAddPDFCreatorPrinter, cAddProfile, cClose, cDeletePDFCreatorPrinter, cDeleteProfile, cGetLogfile, cGetPDFCreatorPrinters, cGetPrinterProfiles, cGetProfileNames, cGhostscriptRun, cIsAdministrator, cIsPrintable, cPrinterIsInstalled, cProfileExists, cReadOptions, cReadOptionsFromFile, cRenameProfile, cStart, cAddPrintjob, cClearCache, cClearLogfile, cCombineAll, cConvertFile, cConvertPostscriptfile, cDeletePrintjob, cErrorClear, cMovePrintjobBottom, cMovePrintjobDown, cMovePrintjobTop, cMovePrintjobUp, cPrintFile, cPrintPDFCreatorTestpage, cPrintPrinterTestpage, cPrintURL, cSaveOptions, cSaveOptionsToFile, cSendMail, cShowLogfileDialog, cShowOptionsDialog, cTestEvent, cWriteToLogfile, cCountOfPrintjobs, cDefaultPrinter, cError, cErrorDetail, cGhostscriptVersion, cInstalledAsServer, cInstanceCounter, cIsClosed, cIsConverted, cIsLogfileDialogDisplayed, cIsOptionsDialogDisplayed, cOption, cOptionProfile, cOptions, cOptionsNames, cOptionsProfile, cOutputFilename, cPDFCreatorApplicationPath, cPostscriptInfo, cPrinterProfile, cPrinterStop, cPrintjobFilename, cProgramIsRunning, cProgramRelease, cStandardOption, cStandardOptions, cStopURLPrinting, cVisible, cWindowState, cWindowsVersion
+- `api/pdfcreator/LibPdfCreatorJob.cls`: 5 of 5 - creator, CreatorOptions, IsReady, SetOptions, StartPrintJob
+- `api/pdfcreator/LibPdfCreatorOptions.cls`: 370 of 370 - AdditionalGhostscriptParameters, AdditionalGhostscriptSearchpath, AddWindowsFontpath, AllowSpecialGSCharsInFilenames, AutosaveDirectory, AutosaveFilename, AutosaveFormat, AutosaveStartStandardProgram, BMPColorscount, BMPResolution, ClientComputerResolveIPAddress, Counter, DeviceHeightPoints, DeviceWidthPoints, DirectoryGhostscriptBinaries, DirectoryGhostscriptFonts, DirectoryGhostscriptLibraries, DirectoryGhostscriptResource, DisableEmail, DisableUpdateCheck, DontUseDocumentSettings, EditWithPDFArchitect, EPSLanguageLevel, FilenameSubstitutions, FilenameSubstitutionsOnlyInTitle, JPEGColorscount, JPEGQuality, JPEGResolution, Language, LastSaveDirectory, LastUpdateCheck, Logging, LogLines, MaximumCountOfPDFArchitectToolTip, NoConfirmMessageSwitchingDefaultprinter, NoProcessingAtStartup, NoPSCheck, OneFilePerPage, OpenOutputFile, OptionsDesign, OptionsEnabled, OptionsVisible, Papersize, PCLColorsCount, PCLResolution, PCXColorscount, PCXResolution, PDFAes128Encryption, PDFAllowAssembly, PDFAllowDegradedPrinting, PDFAllowFillIn, PDFAllowScreenReaders, PDFColorsCMYKToRGB, PDFColorsColorModel, PDFColorsPreserveHalftone, PDFColorsPreserveOverprint, PDFColorsPreserveTransfer, PDFCompressionColorCompression, PDFCompressionColorCompressionChoice, PDFCompressionColorCompressionJPEGHighFactor, PDFCompressionColorCompressionJPEGLowFactor, PDFCompressionColorCompressionJPEGManualFactor, PDFCompressionColorCompressionJPEGMaximumFactor, PDFCompressionColorCompressionJPEGMediumFactor, PDFCompressionColorCompressionJPEGMinimumFactor, PDFCompressionColorResample, PDFCompressionColorResampleChoice, PDFCompressionColorResolution, PDFCompressionGreyCompression, PDFCompressionGreyCompressionChoice, PDFCompressionGreyCompressionJPEGHighFactor, PDFCompressionGreyCompressionJPEGLowFactor, PDFCompressionGreyCompressionJPEGManualFactor, PDFCompressionGreyCompressionJPEGMaximumFactor, PDFCompressionGreyCompressionJPEGMediumFactor, PDFCompressionGreyCompressionJPEGMinimumFactor, PDFCompressionGreyResample, PDFCompressionGreyResampleChoice, PDFCompressionGreyResolution, PDFCompressionMonoCompression, PDFCompressionMonoCompressionChoice, PDFCompressionMonoResample, PDFCompressionMonoResampleChoice, PDFCompressionMonoResolution, PDFCompressionTextCompression, PDFDisallowCopy, PDFDisallowModifyAnnotations, PDFDisallowModifyContents, PDFDisallowPrinting, PDFEncryptor, PDFFontsEmbedAll, PDFFontsSubSetFonts, PDFFontsSubSetFontsPercent, PDFGeneralASCII85, PDFGeneralAutorotate, PDFGeneralCompatibility, PDFGeneralDefault, PDFGeneralOverprint, PDFHighEncryption, PDFLowEncryption, PDFOptimize, PDFOwnerPasswordString, PDFPageLayout, PDFPageMode, PDFSigningMultiSignature, PDFSigningPFXFile, PDFSigningPFXFilePassword, PDFSigningSignatureContact, PDFSigningSignatureLeftX, PDFSigningSignatureLeftY, PDFSigningSignatureLocation, PDFSigningSignatureOnPage, PDFSigningSignatureReason, PDFSigningSignatureRightX, PDFSigningSignatureRightY, PDFSigningSignatureVisible, PDFSigningSignPDF, PDFSigningTimeServerUrl, PDFStartPage, PDFUpdateMetadata, PDFUserPass, PDFUserPasswordString, PDFUseSecurity, PNGColorscount, PNGResolution, PrintAfterSaving, PrintAfterSavingBitsPerPixel, PrintAfterSavingDuplex, PrintAfterSavingMaxResolution, PrintAfterSavingMaxResolutionEnabled, PrintAfterSavingNoCancel, PrintAfterSavingPrinter, PrintAfterSavingQueryUser, PrintAfterSavingTumble, PrinterStop, ProcessPriority, ProgramFont, ProgramFontCharset, ProgramFontSize, PSDColorsCount, PSDResolution, PSLanguageLevel, RAWColorsCount, RAWResolution, RemoveAllKnownFileExtensions, RemoveSpaces, RunProgramAfterSaving, RunProgramAfterSavingProgramname, RunProgramAfterSavingProgramParameters, RunProgramAfterSavingWaitUntilReady, RunProgramAfterSavingWindowstyle, RunProgramBeforeSaving, RunProgramBeforeSavingProgramname, RunProgramBeforeSavingProgramParameters, RunProgramBeforeSavingWindowstyle, SaveFilename, SendEmailAfterAutoSaving, SendMailMethod, ShowAnimation, StampFontColor, StampFontname, StampFontsize, StampOutlineFontthickness, StampString, StampUseOutlineFont, StandardAuthor, StandardCreationdate, StandardDateformat, StandardKeywords, StandardMailDomain, StandardModifydate, StandardSaveformat, StandardSubject, StandardTitle, SVGResolution, TIFFColorscount, TIFFResolution, Toolbars, UpdateInterval, UseAutosave, UseAutosaveDirectory, UseCreationDateNow, UseCustomPaperSize, UseFixPapersize, UseStandardAuthor
+- `api/pdfcreator/LibPdfCreatorTools.cls`: 5 of 5 - ConvertReportToPDF, pdfCreatorPrinter, GetPdfCreatorFileFormatFromFile, GetPdfCreatorFileFormatFromFileExtension, GetPDFCreatorOptionFlag
+- `api/winapi/modWinAPI_Mouse.bas`: 1 of 2 - IDC_MouseCursor
+- `api/winapi/modWinAPI_SpecFolder.bas`: 2 of 2 - CSIDL_FOLDER, GetSpecFolder
+- `api/winapi/WinApiShortcutMenu.cls`: 7 of 9 - MenuItemStyle, Object, ControlSection, MenuControl, AccessForm
+- `api/winapi/WinApiTools.cls`: 2 of 2 - Shell, Image
+- `api/winapi/WinApiToolsFactory.bas`: 1 of 1 - WinAPI
+- `base/_initApplication.bas`: 1 of 2 - RestoreApplicationDefaultSettings
+- `base/ApplicationHandler.cls`: 40 of 50 - ApplicationHandlerResumeModes, ApplicationHandlerLogType, ApplicationHandlerErrors, BeforeDispose, AfterDispose, CheckExtension, ExtensionLookup, ExtensionInstance, ExtensionPropertyLookup, ExtensionProcedureCall, AppFileBeforeCreateFile, AppFileBeforeSaveFile, UpdateApplication, CheckUpdate, NewVersionExists, BeforeOpenStartForm, BeforeStartApplication, AfterStartApplication, NewAppLog, Dispose, ApplicationName, ApplicationFullName, Version, ApplicationStartFormName, AppDb, GetTransferValue, SetTransferValue, PublicPath, ApplicationTitle, SetAppIcon, StartUpForm, StartUpMenuBar, SetApplicationProperty, WriteLog, NewerAppVersionExists, GetExtensionInstance, GetExtensionProperty
+- `base/ApplicationHandler_AppFile.cls`: 4 of 6 - ApplicationHandlerRef, ExtensionKey, AppFileTableName, GetStoredAppFileVersion
+- `base/ApplicationHandler_DbConnection.cls`: 4 of 8 - ApplicationHandlerRef, ExtensionKey, Dispose, DisposeConnectionManager
+- `base/ApplicationHandler_ExtensionCollection.cls`: 3 of 5 - ApplicationHandler, Dispose
+- `base/ApplicationHandler_Settings.cls`: 3 of 5 - ApplicationHandlerRef, ExtensionKey, Dispose
+- `base/ApplicationHandler_Version.cls`: 6 of 7 - AppVersionState, ApplicationHandlerRef, ExtensionKey, NewVersionExists, XmlVersionCheckFile
+- `base/jet/ApplicationHandler_JetUserHook.cls`: 4 of 4 - ApplicationHandlerRef, ExtensionKey, IdentifyBackendTableDefName
+- `base/license/ApplicationHandler_LicenseVerifier.cls`: 13 of 13 - LicenseInfoLookup, LicenseChecked, ApplicationHandlerRef, ExtensionKey, Init, LicenseName, LicenseKey, GenerateKey, VerifyLicense, RemoveLicenseKey, Save
+- `base/log/ApplicationHandler_Tracing.cls`: 8 of 8 - TracingOutputMode, NewTraceLog, ApplicationHandlerRef, ExtensionKey, TraceLogCollection, OutputMode, Log
+- `base/login/ApplicationHandler_AppLogin_Win.cls`: 3 of 9 - ApplicationHandlerRef, ExtensionKey, LoginForm
+- `base/login/frmLogin.frm`: 2 of 2 - Logon, Cancelled
+- `base/modApplication.bas`: 2 of 6 - WriteApplicationLogEntry, PublicPath
+- `base/modErrorHandler.bas`: 4 of 9 - ACLibErrorNumbers, DefaultErrorHandlerMode, ErrorHandlerLogFile, ShowErrorMessage
+- `com/NetComDomain.cls`: 4 of 5 - LibraryFile, DefaultNameSpace
+- `data/ado/AdodbHandler.cls`: 7 of 27 - Dispose, HooksEnabled, DefaultCursorLocation, CurrentConnection, ConnectionString
+- `data/dao/DaoHandler.cls`: 2 of 33 - CurrentDb, CurrentDbReferenceOnly
+- `data/dao/DaoTransactionHandler.cls`: 9 of 9 - Dispose, TransIsStarted, WorkspaceID, ErrorNumber, BeginTrans, CommitTrans, Rollback
+- `data/dao/TempDbHandler.cls`: 1 of 19 - ClientDatabase
+- `data/DbConnectionHandler.cls`: 5 of 19 - CurrentDb, CurrentConnection, OledbConnectionString, OdbcConnectionString, CurrentDbBE
+- `data/DbConnectionInfo.cls`: 7 of 36 - ConnectionIdentifier, CID, LoginForm, DbUserPassword, LoginFormName, DbmsConfigFormName
+- `data/DbConnectionManager.cls`: 3 of 8 - BeforeInitDbConnection, DbConnectionInitialized, SetUserData
+- `data/FilterStringBuilder.cls`: 2 of 15 - DefaultConcatOperator, SqlTool
+- `data/odbc/OdbcHandler.cls`: 5 of 35 - Dispose, HooksEnabled, CurrentDb, CurrentDbBE, ConnectionString
+- `data/SqlTools.cls`: 9 of 25 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, ConvertToNumeric, GetRelationalOperatorString
+- `data/SqlTools_DotNetLib.bas`: 1 of 1 - SqlTools
+- `datetime/DateTime2.cls`: 42 of 42 - NewValue, Value, Add, AddYear, AddQuarter, AddMonth, AddDayOfYear, AddDay, AddWeek, AddHour, AddMinute, AddSecond, GetYear, GetQuarter, GetMonth, GetMonthName, GetMonthNameShort, GetDayOfYear, GetDay, GetDayOfWeek, GetWeekDayName, GetWeekDayNameShort, GetWeekOfYear, GetHour, GetMinute, GetSecond, ToString, ToDate, FirstDayOfYear, FirstDayOfMonth, FirstDayOfQuarter, FirstDayOfWeek, LastDayOfYear, LastDayOfMonth, LastDayOfQuarter, LastDayOfWeek, TrimTime, GetTime, TrimDate, GetDate, Now
+- `file/FileTools.bas`: 2 of 24 - CreateDirectoryIfMissing, BuildFullFileName
+- `file/LibFiles.cls`: 13 of 15 - CSIDL_FOLDER, GetAssemblyDebugFolder, DefaultLibPath, AssemblyDebugFolder, LibPath, SetLibPathAsCurrentDir, CheckFiles, ImportFilesToTable, ImportFileToTable, ExportFile, CreateAppFileTable, GetSpecFolder
+- `form/data/AuditTrail.cls`: 1 of 1 - FormObj
+- `form/filter/FilterControl.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
+- `form/filter/FilterControl_DotNetLib.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
+- `form/filter/FilterControlCollection.cls`: 19 of 19 - FilterValuesChanged, FilterValueRequest, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria, ConfigSqlStatement
+- `form/filter/FilterControlCollection_DotNetLib.cls`: 13 of 13 - FilterValuesChanged, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, Clear, CriteriaString
+- `form/filter/FilterControlEventBridge.cls`: 4 of 4 - FilterValuesChanged, FilterValueRequest, RaiseFilterValueChanged, RaiseFilterValueRequest
+- `form/filter/FilterControlEventBridge_DotNetLib.cls`: 2 of 2 - FilterValuesChanged, RaiseFilterValueChanged
+- `form/filter/FilterControlManager.cls`: 14 of 14 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
+- `form/filter/FilterControlManager_DotNetLib.cls`: 9 of 9 - FilterStringChanged, SqlTool, FilterControls, CreateFilterString, AutoFilterOn, UseFilter, RemoveFilter
+- `form/filter/FilterControlTagConverter.cls`: 1 of 1 - AddFilterControls
+- `form/FilterFormHandler.cls`: 26 of 59 - FF_FieldType, FF_FilterMode, Self, Dispose, DisableStartUpFilter, FilterControlManager, FilterControls, AddFilter, NoDirectFiltering, AdditionialFilter, OrderParams, SetFilter, Filters, DeleteFilters, ClearFilters, GetFormFilter, UseFilter, ApplyFilter, ListForm, ShiftMode
+- `form/FormHandler.cls`: 6 of 34 - InstanceTabNameMode, Dispose, EditMode, ToggleEditMode, ChangeEditMode
+- `form/FormTools.cls`: 11 of 11 - OpenForm, CloseForm, OpenNewRecord, GotoBookmark, SetFormMinSize, ResizeWindow, IsLoaded, RequeryData, SetScrollBars, RemoveMultiValueSelection, CheckSubFormSourceObject
+- `form/frmInfoMessage.frm`: 8 of 8 - Show, InfoText, Transparency, BackColor, ForeColor
+- `form/InfoMessageBox.cls`: 13 of 13 - InfoMessageClosed, Show, Text, Form, Move, Transparency, BackColor, ForeColor, CloseForm
+- `form/InfoMessageBoxForm.frm`: 8 of 8 - InfoText, CheckWidth, SetInfoTextControlHeight, InfoTextControl, BackColor, ForeColor
+- `form/InfoMessageBoxForm_mit_Buttons.frm`: 8 of 8 - InfoTextControl, SetInfoTextControlHeight, InfoText, CheckWidth, BackColor, ForeColor
+- `form/ListFormHandler.cls`: 5 of 37 - Self, Dispose, SelectItem, ShiftMode
+- `form/sort/ColumnSort.cls`: 4 of 4 - SortMode, SortFieldName, Sort
+- `form/sort/FormSortingControl.cls`: 12 of 12 - This, EventBridge, Control, OrderByStatement, GetOrderByString, SortSymbolString, SetSortSymbol, RemoveSortSymbol
+- `form/sort/FormSortingControlEventBridge.cls`: 2 of 2 - SortingControlClick, RaiseSortingControlClick
+- `form/sort/FormSortingExtension.cls`: 6 of 6 - OrderByChanged, Add, DefaultSortSymbolString, InitSortSymbolLabel, RepaintSortSymbol
+- `localization/L10nDict.cls`: 15 of 15 - LanguageChanged, DictionaryRefreshed, CreateL10nDictTable, LangCode, BaseLangCode, LangSeparatorChar, GetUserLanguageID, Text, ControlTag, TranslateControls, MsgBox, InputBox
+- `localization/L10nTools.bas`: 3 of 3 - L10n, MsgBox, InputBox
+- `math/Decimal2.cls`: 3 of 6 - NewValue, Value
+- `math/MathConstants.bas`: 7 of 7 - MaxValue, MinValue, e, EulerConstant, epsilon, GoldenRatio, pi
+- `ribbon/ribbon_RibbonWatcher.bas`: 15 of 15 - CurrentRibbonWatcher, RibbonWatcherCallBack_OnLoad, RibbonWatcherCallBack_OnAction, RibbonWatcherCallBack_GetLabel, RibbonWatcherCallBack_GetImages, RibbonWatcherCallBack_GetVisible, RibbonWatcherCallBack_GetGroupVisible, RibbonWatcherCallBack_EditBox_getText, RibbonWatcherCallBack_EditBox_onChange, RibbonWatcherCallBack_DropDown_getItemCount, RibbonWatcherCallBack_DropDown_getItemID, RibbonWatcherCallBack_DropDown_getItemLabel, RibbonWatcherCallBack_DropDown_onAction, RibbonWatcherCallBack_DropDown_getSelectedItemID, RibbonWatcherCallBack_DropDown_getSelectedItemIndex
+- `ribbon/RibbonWatcher.cls`: 44 of 44 - RibbonTabChanged, SaveRibbonControlAction, GetVisible, OnAction, EditBoxOnChange, EditBoxGetText, DropDownGetItemCount, DropDownGetItemId, DropDownGetItemLabel, DropDownGetSelectedItemID, DropDownGetSelectedItemIndex, DropDownOnAction, InitRibbonGroupLayout, RefreshRibbonWatcherControl, User, DaoDatabase, Refresh, UsedRibbonItemXml, RibbonUI, RibbonXml, RibbonTabXml, RibbonGroupXml, GetRibbonControlLabel, GetLabel, GetRibbonControlImage, GetImage, GetRibbonGroupVisible, GetRibbonControlVisible, RaiseGetVisible, GetRibbonWatcherControlVisible, CallRibbonControlOnAction, RaiseOnAction, CallOnAction, RaiseEditBoxOnChange, RaiseEditBoxGetText, RaiseDropDownGetItemCount, RaiseDropDownGetItemID, RaiseDropDownGetItemLabel, RaiseDropDownGetSelectedItemID, RaiseDropDownGetSelectedItemIndex, RaiseDropDownOnAction
+- `text/String2.cls`: 17 of 17 - NewValue, Value, IsNullOrEmpty, ToString, ToString2, PadLeft, PadRight, Contains, EndsWith, StartsWith, length, Lenght, Append, Trim, Substring, InsertAt
+- `text/StringCollection.cls`: 1 of 9 - Item
+- `text/StringTools.bas`: 2 of 16 - Format, FormatX
+- `usability/ApplicationHandler_DirTextbox.cls`: 5 of 8 - ApplicationHandlerRef, ExtensionKey, InstanceKey, TextBox
+- `usability/CalculationTextBox.cls`: 5 of 5 - CalculationErrorResponseMode, Calculated, CalculationError, Init, TextBox
+- `usability/ComboboxFilterControl.cls`: 9 of 9 - Changed, EmptySearchRecordset, MissingDataRecordset, BeforeCreateSearchResultRecordset, Dispose, Init, DeactivateSearchMode, FilterValues, LastFilterValue
+- `usability/OptionManager.cls`: 10 of 10 - Setting, SettingByName, KeyName, Count, DataSource, UpdateEnum, DeleteByName
+- `usability/OptionManagerSetup.bas`: 3 of 3 - OptionManagerSetup_SetupTable, OptionManagerSetup_CreateHelperModule, OptionManagerSetup_RemoveSelf
+- `user/login/LoginForm.frm`: 2 of 2 - Logon, Cancelled
+- `user/login/LoginFormBridge.cls`: 4 of 4 - LoginChecker, Caption, LoginForm, Login
+- `user/login/WinLogin.cls`: 7 of 7 - LoginSuccessful, Login, Domain, LoginNameWithDomain, CurrentUser
+- `user/UserHandler.cls`: 8 of 8 - UserBeforeChange, UserChanged, GetUserRoles, UserName, DefaultWindowsUser, Roles, IsRoleMember
+- `user/UserRoles.cls`: 2 of 2 - User, Exists
+- `utils/AccessProgressBar.cls`: 4 of 13 - Step, ValueMax, ValueMin, Text
+- `vba/ErrorTrappingObserver.cls`: 5 of 5 - ErrorTrappingOptions, KeepNewValueOnTerminate, ErrorTrapping

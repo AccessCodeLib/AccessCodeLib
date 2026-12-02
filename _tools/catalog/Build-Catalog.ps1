@@ -4,10 +4,12 @@
 
 .DESCRIPTION
     Scans all code files (*.cls, *.bas, *.frm, *.rpt, *.package) and writes:
-      catalog.md   - one line per module, grouped by folder (overview for humans and AI agents)
-      catalog.json - details: dependencies (direct/transitive), used-by, references, tests,
-                     same object name, examples, executes, public members
-      report.md    - modules without <description> tag and header issues
+      catalog.md   - recipes and one line per module, grouped by folder (overview for humans and AI agents)
+      catalog.json - details (format version 2, used by the ACLib Import Wizard MCP server):
+                     dependencies (direct/transitive), used-by, references, tests, same object name,
+                     examples, executes, public and friend members (signature and NaturalDocs summary),
+                     recipes from _codelib/recipes (title, keywords, imports, files)
+      report.md    - modules without <description> tag, header issues, public and friend members without description
 
     Files in _test, _examples, _codelib, _dotnetlib and _tools are not listed in the catalog,
     but they are used to resolve dependencies.
@@ -131,6 +133,23 @@ function Get-HeaderSummary {
 
     # NaturalDocs style: "' Class: name", separator, blank, description lines
     $TitlePattern = "^\s*'\s*(Class|Package|Module|Form|Report|Interface|Klasse|Modul|Formular)\s*:"
+    return Get-DocSummary $HeaderLines $TitlePattern
+}
+
+function Get-MemberSummary {
+    param([string[]]$CodeLines, [int]$MemberLine)
+
+    # NaturalDocs comment block directly above the member declaration ("' Function: name", ...)
+    $First = $MemberLine
+    while ($First -gt 0 -and $CodeLines[$First - 1] -match "^\s*'") { $First-- }
+    if ($First -eq $MemberLine) { return '' }
+    $TitlePattern = "^\s*'\s*(Function|Sub|Property|Event|Enum|Type|Method|Constructor)\s*:"
+    return Get-DocSummary $CodeLines[$First..($MemberLine - 1)] $TitlePattern
+}
+
+function Get-DocSummary {
+    param([string[]]$HeaderLines, [string]$TitlePattern)
+
     for ($i = 0; $i -lt $HeaderLines.Count; $i++) {
         if ($HeaderLines[$i] -notmatch $TitlePattern) { continue }
         $Parts = New-Object System.Collections.Generic.List[string]
@@ -169,8 +188,8 @@ function Remove-TrailingComment {
 function Get-PublicMembers {
     param([string[]]$CodeLines)
 
-    $MemberPattern = '^\s*(?:Public\s+)?(?:Static\s+)?(Sub|Function|Property\s+Get|Property\s+Let|Property\s+Set|Event|Enum|Type)\s+(\w+)'
-    $Result = New-Object System.Collections.Generic.List[string]
+    $MemberPattern = '^\s*(?:(?:Public|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property\s+Get|Property\s+Let|Property\s+Set|Event|Enum|Type)\s+(\w+)'
+    $Result = New-Object System.Collections.Generic.List[object]
     $Seen = @{}
 
     for ($i = 0; $i -lt $CodeLines.Count; $i++) {
@@ -178,6 +197,7 @@ function Get-PublicMembers {
         if ($Line -notmatch $MemberPattern) { continue }
         $Kind = ($Matches[1] -replace '\s+', ' ')
         $Name = $Matches[2]
+        $Summary = Get-MemberSummary $CodeLines $i
 
         # join line continuations
         $Statement = Remove-TrailingComment $Line
@@ -196,7 +216,9 @@ function Get-PublicMembers {
         else {
             $Signature = ($Statement -replace '^\s*Public\s+', '' -replace '\s+', ' ').Trim()
         }
-        $Result.Add($Signature)
+        $Member = [ordered]@{ signature = $Signature }
+        if ($Summary) { $Member.summary = $Summary }
+        $Result.Add($Member)
     }
     return , $Result.ToArray()
 }
@@ -509,13 +531,62 @@ foreach ($Folder in ($UpperCaseFolders.Keys | Sort-Object)) {
     $Issues.Add("folder name not lower case: ``$Folder``")
 }
 
+function Read-RecipeInfo {
+    param([string]$RecipePath, [string]$RecipeText)
+
+    # recipe structure: "# Title", "Keywords: a, b, ..." (may continue on the next lines), "## Import" with paths in backticks
+    $Lines = $RecipeText -split "\r?\n"
+    $Title = ''
+    $KeywordText = ''
+    $InKeywords = $false
+    $InImport = $false
+    $Imports = New-Object System.Collections.Generic.List[string]
+    foreach ($Line in $Lines) {
+        if (-not $Title -and $Line -match '^#\s+(.+)$') { $Title = $Matches[1].Trim(); continue }
+        if ($Line -match '^Keywords:\s*(.*)$') { $KeywordText = $Matches[1]; $InKeywords = $true; continue }
+        if ($InKeywords) {
+            if ($Line.Trim() -eq '' -or $Line -match '^#') { $InKeywords = $false }
+            else { $KeywordText += ' ' + $Line.Trim(); continue }
+        }
+        if ($Line -match '^##\s+(.+)$') { $InImport = ($Matches[1].Trim() -eq 'Import'); continue }
+        # list items that start with a path; later paths in the item are dependencies ("uses ...", "adds ..."),
+        # items starting with text are hints (e.g. "optional extensions, e.g. ...")
+        if ($InImport -and $Line -match '^-\s+`') {
+            $Match = [regex]::Match($Line, $CodePathInBackticks)
+            if ($Match.Success -and -not $Imports.Contains($Match.Groups[1].Value)) { $Imports.Add($Match.Groups[1].Value) }
+        }
+    }
+    $Keywords = @($KeywordText -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $Files = New-Object System.Collections.Generic.List[string]
+    foreach ($Match in [regex]::Matches($RecipeText, $CodePathInBackticks)) {
+        $Path = $Match.Groups[1].Value
+        if (-not $Files.Contains($Path)) { $Files.Add($Path) }
+    }
+    return [ordered]@{
+        path     = $RecipePath
+        title    = $Title
+        keywords = $Keywords
+        imports  = $Imports.ToArray()
+        files    = $Files.ToArray()
+    }
+}
+
 # recipes: code file paths in backticks and links to other recipes must exist
+$CodePathInBackticks = '`([A-Za-z0-9_./\\-]+\.(?:cls|bas|frm|rpt|package))`'
+$Recipes = New-Object System.Collections.Generic.List[object]
 $RecipeFolder = Join-Path $RepositoryRoot '_codelib\recipes'
 if (Test-Path $RecipeFolder) {
     foreach ($Recipe in (Get-ChildItem -Path $RecipeFolder -Filter '*.md' | Sort-Object Name)) {
         $RecipeText = Read-SourceFile $Recipe.FullName
         $RecipePath = "_codelib/recipes/$($Recipe.Name)"
-        foreach ($Match in [regex]::Matches($RecipeText, '`([A-Za-z0-9_./\\-]+\.(?:cls|bas|frm|rpt|package))`')) {
+        if ($Recipe.Name -ne 'README.md') {
+            $RecipeInfo = Read-RecipeInfo $RecipePath $RecipeText
+            if (-not $RecipeInfo.title) { $Issues.Add("``$RecipePath``: title (# ...) missing") }
+            if ($RecipeInfo.keywords.Count -eq 0) { $Issues.Add("``$RecipePath``: Keywords line missing") }
+            if ($RecipeInfo.imports.Count -eq 0) { $Issues.Add("``$RecipePath``: no file path in section ## Import") }
+            $Recipes.Add($RecipeInfo)
+        }
+        foreach ($Match in [regex]::Matches($RecipeText, $CodePathInBackticks)) {
             $Path = $Match.Groups[1].Value
             $Key = ConvertTo-PathKey $Path
             if (-not $ExistingPaths.ContainsKey($Key)) {
@@ -581,10 +652,12 @@ $JsonPackages = foreach ($Package in $Packages) {
     }
 }
 $CatalogJson = [ordered]@{
-    generator = '_tools/catalog/Build-Catalog.ps1'
-    note      = 'Generated file - do not edit manually.'
-    modules   = @($JsonModules)
-    packages  = @($JsonPackages)
+    generator     = '_tools/catalog/Build-Catalog.ps1'
+    note          = 'Generated file - do not edit manually.'
+    formatVersion = 2
+    modules       = @($JsonModules)
+    packages      = @($JsonPackages)
+    recipes       = $Recipes.ToArray()
 }
 $CatalogJsonText = (ConvertTo-JsonText $CatalogJson) + $NewLine
 
@@ -600,6 +673,21 @@ $Md.Add("Modules: $($CodeModules.Count) | Packages: $($Packages.Count)")
 $Md.Add('')
 $Md.Add('Legend: `uses` = direct dependencies (object names), `[P]` = predeclared class (usable without `New`),')
 $Md.Add('`same object name as` = variant, cannot be imported together (see description for the use case).')
+if ($Recipes.Count -gt 0) {
+    $Md.Add('')
+    $Md.Add('## Recipes')
+    $Md.Add('')
+    $Md.Add('Task-oriented guides: modules to import, usage code, notes.')
+    $Md.Add('')
+    foreach ($Recipe in $Recipes) {
+        $Line = "- ``$($Recipe.path)`` - $($Recipe.title)"
+        if ($Recipe.imports.Count -gt 0) {
+            $ImportPaths = foreach ($ImportPath in $Recipe.imports) { '`' + $ImportPath + '`' }
+            $Line += " | import: $($ImportPaths -join ', ')"
+        }
+        $Md.Add($Line)
+    }
+}
 foreach ($Group in ($CodeModules | Group-Object { Get-FolderTitle $_.path } | Sort-Object Name)) {
     $Md.Add('')
     $Md.Add("## $($Group.Name)")
@@ -675,6 +763,22 @@ foreach ($Group in (@($HeaderOnly + $NoDescription) | Sort-Object { $_.path } | 
         else { $Report.Add("- ``$($Module.path)`` - (no header summary)") }
     }
 }
+$Report.Add('')
+$Report.Add('## Public members without description')
+$Report.Add('')
+$Report.Add('Members without a NaturalDocs comment block (`'' Function: name` ...) directly above the declaration.')
+$Report.Add('')
+$MemberCount = 0
+$MembersWithSummary = 0
+foreach ($Module in $CodeModules) {
+    $Missing = @($Module.publicMembers | Where-Object { -not $_.Contains('summary') })
+    $MemberCount += @($Module.publicMembers).Count
+    $MembersWithSummary += @($Module.publicMembers).Count - $Missing.Count
+    if ($Missing.Count -eq 0) { continue }
+    $MissingNames = foreach ($Member in $Missing) { ($Member.signature -replace '\(.*$', '') -replace '^(\S+\s+)*', '' }
+    $Report.Add("- ``$($Module.path)``: $($Missing.Count) of $(@($Module.publicMembers).Count) - $(($MissingNames | Select-Object -Unique) -join ', ')")
+}
+$Report.Insert($Report.IndexOf("| Header issues | $($Issues.Count) |"), "| Public members with description | $MembersWithSummary of $MemberCount |")
 $ReportMdText = ($Report -join $NewLine) + $NewLine
 
 #endregion

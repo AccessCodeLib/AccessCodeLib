@@ -25,6 +25,7 @@ Attribute VB_Exposed = False
 '  <use>text/StringCollection.cls</use>
 '  <use>data/SqlTools.cls</use>
 '  <test>_test/data/FilterStringBuilderTests.cls</test>
+'  <test>_test/form/filter/FilterFormPatternBTests.cls</test>
 '  <example>_examples/data/FilterStringBuilder_Examples.bas</example>
 '  <description>Builds SQL criteria from field/operator/value entries, incl. condition groups, sub-selects and EXISTS</description>
 '</codelib>
@@ -146,7 +147,7 @@ Friend Sub ConfigSqlFormat(ByVal SqlDateFormat As String, _
                            ByVal SqlWildCardString As String)
    
    If m_SqlTool Is Nothing Then
-      Set m_SqlTool = SqlTools.newInstance(SqlDateFormat, SqlBooleanTrueString, SqlWildCardString)
+      Set m_SqlTool = SqlTools.NewInstance(SqlDateFormat, SqlBooleanTrueString, SqlWildCardString)
       Exit Sub
    End If
 
