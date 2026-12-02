@@ -25,6 +25,7 @@ Attribute VB_Exposed = False
 '  <use>text/StringCollection.cls</use>
 '  <use>data/SqlTools.cls</use>
 '  <test>_test/data/FilterStringBuilderTests.cls</test>
+'  <test>_test/form/filter/FilterFormPatternBTests.cls</test>
 '  <example>_examples/data/FilterStringBuilder_Examples.bas</example>
 '  <description>Builds SQL criteria from field/operator/value entries, incl. condition groups, sub-selects and EXISTS</description>
 '</codelib>
