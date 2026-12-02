@@ -4320,7 +4320,8 @@
       "sameObjectName": [],
       "references": [],
       "tests": [
-        "_test/data/FilterStringBuilderTests.cls"
+        "_test/data/FilterStringBuilderTests.cls",
+        "_test/form/filter/FilterFormPatternBTests.cls"
       ],
       "examples": [
         "_examples/data/FilterStringBuilder_Examples.bas"
@@ -8494,6 +8495,8 @@
         "data/FilterStringBuilder.cls",
         "_test/form/filter/FilterFormPatternTests.cls",
         "_test/form/filter/FilterFormPatternTestForm.frm",
+        "_test/form/filter/FilterFormPatternBTests.cls",
+        "_test/form/filter/FilterFormPatternBTestForm.frm",
         "_test/form/filter/FilterControlManagerTests.cls",
         "_test/form/filter/FilterControlCollectionTests.cls",
         "_test/form/filter/FilterControlTestForm.frm"

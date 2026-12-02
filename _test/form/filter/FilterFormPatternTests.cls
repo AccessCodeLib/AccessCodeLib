@@ -12,8 +12,8 @@ Attribute VB_Exposed = False
 ' AccUnit:TestClass
 '---------------------------------------------------------------------------------------
 '
-' AccUnit tests for the form code of the recipe _codelib/recipes/filter-form.md:
-' open the form hidden, set the filter controls, read the filter string directly
+' AccUnit tests for the form code of the recipe _codelib/recipes/filter-form.md, variant A (FilterControlManager):
+' open the form hidden, set the filter controls, read the filter string directly. Variant B: FilterFormPatternBTests
 '
 '---------------------------------------------------------------------------------------
 
@@ -54,27 +54,9 @@ Public Sub FilterControlManager_TextAndNumber_CreateFilterString()
 
 End Sub
 
-Public Sub GetFilterString_TextAndNumber_ReturnsFilterString()
-
-   m_Form.fctlTextFld.Value = "abc"
-   m_Form.fctlNumIntFld.Value = 5
-
-   Assert.That m_Form.GetFilterString, Iz.EqualTo("(T Like 'abc*') And (N = 5)")
-
-End Sub
-
-Public Sub GetFilterString_DateToOnly_IncludesWholeDay()
-
-   m_Form.fctlDateFldMax.Value = #3/12/2003#
-
-   Assert.That m_Form.GetFilterString, Iz.EqualTo("(D < #2003-03-13#)")
-
-End Sub
-
 Public Sub FilterString_EmptyControls_ReturnsEmptyString()
 
    Assert.That m_Form.FilterControlManager.CreateFilterString, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
-   Assert.That m_Form.GetFilterString, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
 
 End Sub
 

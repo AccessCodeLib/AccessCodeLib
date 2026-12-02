@@ -378,7 +378,8 @@ End Sub
 ```
 
 Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form/filter/FilterFormPatternTestForm.frm`
-(the form code of a, both variants), `_test/form/filter/FilterControlManagerTests.cls` and
+(variant A), `_test/form/filter/FilterFormPatternBTests.cls` with `_test/form/filter/FilterFormPatternBTestForm.frm`
+(variant B), `_test/form/filter/FilterControlManagerTests.cls` and
 `_test/form/filter/FilterControlCollectionTests.cls` with `_test/form/filter/FilterControlTestForm.frm`.
 
 ## Notes
