@@ -28,17 +28,21 @@ Attribute VB_Exposed = False
 Option Compare Text
 Option Explicit
 
+Private Const TestFormName As String = "FilterFormPatternTestForm"
+
 Private m_Form As Form_FilterFormPatternTestForm
 
 '--------------------------------------------------------------------
 ' Test Preparation / Cleanup
 '--------------------------------------------------------------------
 Public Sub Setup()
-   Set m_Form = New Form_FilterFormPatternTestForm   ' opens hidden, Form_Load runs
+   DoCmd.OpenForm TestFormName, acNormal, , , , acHidden   ' Form_Load runs
+   Set m_Form = Forms(TestFormName)
 End Sub
 
 Public Sub Teardown()
-   Set m_Form = Nothing                               ' closes this form instance
+   Set m_Form = Nothing
+   DoCmd.Close acForm, TestFormName                         ' unloads as in use: Form_Unload runs
 End Sub
 
 '--------------------------------------------------------------------

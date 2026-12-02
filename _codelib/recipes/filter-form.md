@@ -27,7 +27,7 @@ The ACLib FilterFormWizard add-in generates the code of both variants for a form
 structure.
 
 Design: the filter logic stays in the form and is still testable. A test opens the form hidden with
-`New Form_<Name>`, sets the controls and reads the filter string (see h); the members it needs are `Friend`.
+`DoCmd.OpenForm`, sets the controls and reads the filter string (see h); the members it needs are `Friend`.
 No own class for the filter values is needed for that.
 
 ## Usage
@@ -249,7 +249,8 @@ With `SQL_Add_WildCardSuffix` a number includes following digits: a fee up to `2
 
 ### d. Several values in one control
 
-`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And; spaces around the separators do not matter.
+`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And; spaces around the parts of a split value do not
+matter. A value without separator is used as entered (spaces included), as without `SQL_SplitValueToArray`.
 For numbers and dates the words `or`/`and` split as well; in text they are ordinary words.
 
 ```vba
@@ -332,15 +333,25 @@ applies the filter string, so the tests run without dialogs. Input checks are te
 (`CheckMemberSinceRange`): forms are testable, logic needs no own class only to be tested.
 Values set by code (see g) raise no BeforeUpdate: the code that sets them is responsible for valid values.
 
+Open and close the form through Access: `DoCmd.Close` unloads it as in use (`Form_Unload` releases the manager),
+`acHidden` avoids flicker. A form opened with `New Form_<Name>` and only set to `Nothing` can stay loaded; with
+subforms their recordsets stay open, and after some tests the run stops with error 3048 "Cannot open any more
+databases". If a test needs `New Form_<Name>`, give the form a `Friend Sub Dispose()` that also clears the
+`SourceObject` of its subforms, and call it in `Teardown`.
+
 ```vba
+Private Const TestFormName As String = "fFilterFormPattern"
+
 Private m_Form As Form_fFilterFormPattern
 
 Public Sub Setup()
-   Set m_Form = New Form_fFilterFormPattern   ' opens hidden, Form_Load runs
+   DoCmd.OpenForm TestFormName, acNormal, , , , acHidden   ' Form_Load runs
+   Set m_Form = Forms(TestFormName)
 End Sub
 
 Public Sub Teardown()
-   Set m_Form = Nothing                       ' closes this form instance
+   Set m_Form = Nothing
+   DoCmd.Close acForm, TestFormName                         ' unloads as in use: Form_Unload runs
 End Sub
 
 Public Sub FilterString_LastNameAndMembershipType_ReturnsCriteria()
