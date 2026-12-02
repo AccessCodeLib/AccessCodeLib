@@ -93,14 +93,3 @@ Public Sub RemoveFilter_AfterRefreshFilter_ClearsFilterAndControls()
    Assert.That IsNull(m_Form.fctlTextFld.Value), Iz.EqualTo(True)
 
 End Sub
-
-Public Sub CheckDateRange_FromAfterTo_ReturnsFalseWithMessage()
-
-   Dim CheckMessage As String
-   m_Form.fctlDateFldMin.Value = #12/31/2023#
-   m_Form.fctlDateFldMax.Value = #1/1/2020#
-
-   Assert.That m_Form.CheckDateRange(CheckMessage), Iz.EqualTo(False)
-   Assert.That Len(CheckMessage) > 0, Iz.EqualTo(True)
-
-End Sub

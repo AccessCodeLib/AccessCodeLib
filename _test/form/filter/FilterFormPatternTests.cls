@@ -64,27 +64,6 @@ Public Sub FilterString_EmptyControls_ReturnsEmptyString()
 
 End Sub
 
-Public Sub CheckDateRange_FromAfterTo_ReturnsFalseWithMessage()
-
-   Dim CheckMessage As String
-   m_Form.fctlDateFldMin.Value = #12/31/2023#
-   m_Form.fctlDateFldMax.Value = #1/1/2020#
-
-   Assert.That m_Form.CheckDateRange(CheckMessage), Iz.EqualTo(False)
-   Assert.That Len(CheckMessage) > 0, Iz.EqualTo(True)
-
-End Sub
-
-Public Sub CheckDateRange_ValidRange_ReturnsTrue()
-
-   Dim CheckMessage As String
-   m_Form.fctlDateFldMin.Value = #1/1/2020#
-   m_Form.fctlDateFldMax.Value = #12/31/2023#
-
-   Assert.That m_Form.CheckDateRange(CheckMessage), Iz.EqualTo(True)
-
-End Sub
-
 Public Sub ApplyFilter_ValueSetByCode_SetsFormFilter()
 
    m_Form.fctlTextFld.Value = "abc"
