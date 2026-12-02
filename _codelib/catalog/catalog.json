@@ -5580,7 +5580,8 @@
       ],
       "references": [],
       "tests": [
-        "_test/form/filter/FilterControlManagerTests.cls"
+        "_test/form/filter/FilterControlManagerTests.cls",
+        "_test/form/filter/FilterFormPatternTests.cls"
       ],
       "examples": [],
       "executes": [],
@@ -8491,6 +8492,8 @@
       "files": [
         "form/filter/FilterControlManager.cls",
         "data/FilterStringBuilder.cls",
+        "_test/form/filter/FilterFormPatternTests.cls",
+        "_test/form/filter/FilterFormPatternTestForm.frm",
         "_test/form/filter/FilterControlManagerTests.cls",
         "_test/form/filter/FilterControlCollectionTests.cls",
         "_test/form/filter/FilterControlTestForm.frm"
