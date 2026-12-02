@@ -892,21 +892,19 @@ Private Property Get DecimalMarker() As String
 
 End Property
 
-Private Function CharTrim(ByVal ValueToTrim As String, ByVal TrimChar As String) As String
+' Spaces around every part do not matter, also at the start and end of the whole value.
+' A value without separator is not split and keeps its spaces (as without SQL_SplitValueToArray).
+Private Function SplitAndTrimParts(ByVal ValueToSplit As String, ByVal Separator As String) As String()
 
-   Dim TrimString As String
+   Dim Parts() As String
+   Dim i As Long
 
-   TrimString = " " & TrimChar
-   Do While InStr(1, ValueToTrim, TrimString)
-      ValueToTrim = Replace(ValueToTrim, TrimString, TrimChar)
-   Loop
+   Parts = Split(ValueToSplit, Separator)
+   For i = LBound(Parts) To UBound(Parts)
+      Parts(i) = Trim$(Parts(i))
+   Next
 
-   TrimString = TrimChar & " "
-   Do While InStr(1, ValueToTrim, TrimString)
-      ValueToTrim = Replace(ValueToTrim, TrimString, TrimChar)
-   Loop
-
-   CharTrim = ValueToTrim
+   SplitAndTrimParts = Parts
 
 End Function
 
@@ -1210,11 +1208,11 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
             RelationalOperator = RelationalOperator Or SQL_SplitValueToArray
          End If
          CriteriaConcatString = SqlOrConcatString
-         FilterValue = Split(CharTrim(FilterValue, ";"), ";")
+         FilterValue = SplitAndTrimParts(FilterValue, ";")
          ValueSplitted = True
       ElseIf InStr(1, FilterValue, "+") > 0 Then
          CriteriaConcatString = SqlAndConcatString
-         FilterValue = Split(CharTrim(FilterValue, "+"), "+")
+         FilterValue = SplitAndTrimParts(FilterValue, "+")
          ValueSplitted = True
       End If
    End If
