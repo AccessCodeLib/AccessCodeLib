@@ -1194,12 +1194,15 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
 
       RelationalOperator = RelationalOperator Xor SQL_SplitValueToArray
 
-      If InStr(1, FilterValue, SqlOrConcatString, vbTextCompare) > 0 Then
-         FilterValue = Replace(FilterValue, SqlOrConcatString, ";")
-      End If
+      ' In text values "and"/"or" are ordinary words, so only ; and + split there.
+      If FieldDataType <> SQL_Text Then
+         If InStr(1, FilterValue, SqlOrConcatString, vbTextCompare) > 0 Then
+            FilterValue = Replace(FilterValue, SqlOrConcatString, ";")
+         End If
 
-      If InStr(1, FilterValue, SqlAndConcatString, vbTextCompare) > 0 Then
-         FilterValue = Replace(FilterValue, SqlAndConcatString, "+")
+         If InStr(1, FilterValue, SqlAndConcatString, vbTextCompare) > 0 Then
+            FilterValue = Replace(FilterValue, SqlAndConcatString, "+")
+         End If
       End If
 
       If InStr(1, FilterValue, ";") > 0 Then
