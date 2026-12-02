@@ -303,7 +303,25 @@ Public Sub BuildCriteria_InAndSplitValueToArray( _
    Dim Actual As String
 
    Actual = DaoTools.BuildCriteria("F", SQL_Text, SQL_In + SQL_SplitValueToArray, FilterValue, , Null)
-   
+
+   Assert.That "" & Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+'AccUnit:Row(2, 1024+8192, "1;2;3", Null, "F In (1,2,3)").Name("Numeric")
+'AccUnit:Row(3, 1+1024+8192, "a;b", Null, "F Not In ('a','b')").Name("Not In")
+'AccUnit:Row(3, 1024+8192, "a;b", "b", "F In ('a')").Name("IgnoreValue")
+'AccUnit:Row(3, 1024+8192, "a+b;c", Null, "F In ('a+b','c')").Name("Mixed + and ; keeps the + part as one value")
+Public Sub BuildCriteria_InAndSplitValueToArrayOrList_InCriteria( _
+                           ByVal FieldDataType As SqlFieldDataType, _
+                           ByVal RelationalOperator As SqlRelationalOperators, _
+                           ByVal FilterValue As Variant, ByVal IgnoreValue As Variant, _
+                           ByVal Expected As String)
+
+   Dim Actual As String
+
+   Actual = DaoTools.BuildCriteria("F", FieldDataType, RelationalOperator, FilterValue, , IgnoreValue)
+
    Assert.That "" & Actual, Iz.EqualTo(Expected)
 
 End Sub
