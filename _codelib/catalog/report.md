@@ -8,7 +8,7 @@
 | with `<description>` tag | 120 |
 | header summary only | 0 |
 | no description | 0 |
-| Public members with description | 460 of 1544 |
+| Public members with description | 474 of 1604 |
 | Header issues | 1 |
 
 ## Header issues
@@ -51,14 +51,14 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `api/winapi/WinApiTools.cls`: 2 of 2 - Shell, Image
 - `api/winapi/WinApiToolsFactory.bas`: 1 of 1 - WinAPI
 - `base/_initApplication.bas`: 1 of 2 - RestoreApplicationDefaultSettings
-- `base/ApplicationHandler.cls`: 34 of 43 - ApplicationHandlerResumeModes, ApplicationHandlerLogType, ApplicationHandlerErrors, BeforeDispose, AfterDispose, CheckExtension, ExtensionLookup, ExtensionInstance, ExtensionPropertyLookup, ExtensionProcedureCall, AppFileBeforeCreateFile, AppFileBeforeSaveFile, UpdateApplication, CheckUpdate, NewVersionExists, BeforeOpenStartForm, BeforeStartApplication, AfterStartApplication, NewAppLog, Dispose, ApplicationName, ApplicationFullName, Version, ApplicationStartFormName, GetTransferValue, SetTransferValue, PublicPath, ApplicationTitle, SetApplicationProperty, WriteLog, NewerAppVersionExists, GetExtensionInstance, GetExtensionProperty
+- `base/ApplicationHandler.cls`: 40 of 50 - ApplicationHandlerResumeModes, ApplicationHandlerLogType, ApplicationHandlerErrors, BeforeDispose, AfterDispose, CheckExtension, ExtensionLookup, ExtensionInstance, ExtensionPropertyLookup, ExtensionProcedureCall, AppFileBeforeCreateFile, AppFileBeforeSaveFile, UpdateApplication, CheckUpdate, NewVersionExists, BeforeOpenStartForm, BeforeStartApplication, AfterStartApplication, NewAppLog, Dispose, ApplicationName, ApplicationFullName, Version, ApplicationStartFormName, AppDb, GetTransferValue, SetTransferValue, PublicPath, ApplicationTitle, SetAppIcon, StartUpForm, StartUpMenuBar, SetApplicationProperty, WriteLog, NewerAppVersionExists, GetExtensionInstance, GetExtensionProperty
 - `base/ApplicationHandler_AppFile.cls`: 4 of 6 - ApplicationHandlerRef, ExtensionKey, AppFileTableName, GetStoredAppFileVersion
 - `base/ApplicationHandler_DbConnection.cls`: 4 of 8 - ApplicationHandlerRef, ExtensionKey, Dispose, DisposeConnectionManager
 - `base/ApplicationHandler_ExtensionCollection.cls`: 3 of 5 - ApplicationHandler, Dispose
 - `base/ApplicationHandler_Settings.cls`: 3 of 5 - ApplicationHandlerRef, ExtensionKey, Dispose
 - `base/ApplicationHandler_Version.cls`: 6 of 7 - AppVersionState, ApplicationHandlerRef, ExtensionKey, NewVersionExists, XmlVersionCheckFile
 - `base/jet/ApplicationHandler_JetUserHook.cls`: 4 of 4 - ApplicationHandlerRef, ExtensionKey, IdentifyBackendTableDefName
-- `base/license/ApplicationHandler_LicenseVerifier.cls`: 10 of 10 - LicenseInfoLookup, LicenseChecked, ApplicationHandlerRef, ExtensionKey, Init, LicenseName, LicenseKey, RemoveLicenseKey
+- `base/license/ApplicationHandler_LicenseVerifier.cls`: 13 of 13 - LicenseInfoLookup, LicenseChecked, ApplicationHandlerRef, ExtensionKey, Init, LicenseName, LicenseKey, GenerateKey, VerifyLicense, RemoveLicenseKey, Save
 - `base/log/ApplicationHandler_Tracing.cls`: 8 of 8 - TracingOutputMode, NewTraceLog, ApplicationHandlerRef, ExtensionKey, TraceLogCollection, OutputMode, Log
 - `base/login/ApplicationHandler_AppLogin_Win.cls`: 3 of 9 - ApplicationHandlerRef, ExtensionKey, LoginForm
 - `base/login/frmLogin.frm`: 2 of 2 - Logon, Cancelled
@@ -66,28 +66,28 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `base/modErrorHandler.bas`: 4 of 9 - ACLibErrorNumbers, DefaultErrorHandlerMode, ErrorHandlerLogFile, ShowErrorMessage
 - `com/NetComDomain.cls`: 4 of 5 - LibraryFile, DefaultNameSpace
 - `data/ado/AdodbHandler.cls`: 7 of 27 - Dispose, HooksEnabled, DefaultCursorLocation, CurrentConnection, ConnectionString
-- `data/dao/DaoHandler.cls`: 1 of 32 - CurrentDb
+- `data/dao/DaoHandler.cls`: 2 of 33 - CurrentDb, CurrentDbReferenceOnly
 - `data/dao/DaoTransactionHandler.cls`: 9 of 9 - Dispose, TransIsStarted, WorkspaceID, ErrorNumber, BeginTrans, CommitTrans, Rollback
 - `data/dao/TempDbHandler.cls`: 1 of 19 - ClientDatabase
-- `data/DbConnectionHandler.cls`: 5 of 17 - CurrentDb, CurrentConnection, OledbConnectionString, OdbcConnectionString, CurrentDbBE
-- `data/DbConnectionInfo.cls`: 6 of 32 - ConnectionIdentifier, CID, LoginForm, LoginFormName, DbmsConfigFormName
+- `data/DbConnectionHandler.cls`: 5 of 19 - CurrentDb, CurrentConnection, OledbConnectionString, OdbcConnectionString, CurrentDbBE
+- `data/DbConnectionInfo.cls`: 7 of 36 - ConnectionIdentifier, CID, LoginForm, DbUserPassword, LoginFormName, DbmsConfigFormName
 - `data/DbConnectionManager.cls`: 3 of 8 - BeforeInitDbConnection, DbConnectionInitialized, SetUserData
-- `data/FilterStringBuilder.cls`: 1 of 10 - DefaultConcatOperator
-- `data/odbc/OdbcHandler.cls`: 4 of 33 - Dispose, CurrentDb, CurrentDbBE, ConnectionString
-- `data/SqlTools.cls`: 7 of 21 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString
+- `data/FilterStringBuilder.cls`: 2 of 15 - DefaultConcatOperator, SqlTool
+- `data/odbc/OdbcHandler.cls`: 5 of 35 - Dispose, HooksEnabled, CurrentDb, CurrentDbBE, ConnectionString
+- `data/SqlTools.cls`: 9 of 25 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, ConvertToNumeric, GetRelationalOperatorString
 - `data/SqlTools_DotNetLib.bas`: 1 of 1 - SqlTools
 - `datetime/DateTime2.cls`: 42 of 42 - NewValue, Value, Add, AddYear, AddQuarter, AddMonth, AddDayOfYear, AddDay, AddWeek, AddHour, AddMinute, AddSecond, GetYear, GetQuarter, GetMonth, GetMonthName, GetMonthNameShort, GetDayOfYear, GetDay, GetDayOfWeek, GetWeekDayName, GetWeekDayNameShort, GetWeekOfYear, GetHour, GetMinute, GetSecond, ToString, ToDate, FirstDayOfYear, FirstDayOfMonth, FirstDayOfQuarter, FirstDayOfWeek, LastDayOfYear, LastDayOfMonth, LastDayOfQuarter, LastDayOfWeek, TrimTime, GetTime, TrimDate, GetDate, Now
 - `file/FileTools.bas`: 2 of 24 - CreateDirectoryIfMissing, BuildFullFileName
-- `file/LibFiles.cls`: 5 of 6 - CSIDL_FOLDER, GetAssemblyDebugFolder, ImportFileToTable, CreateAppFileTable, GetSpecFolder
+- `file/LibFiles.cls`: 13 of 15 - CSIDL_FOLDER, GetAssemblyDebugFolder, DefaultLibPath, AssemblyDebugFolder, LibPath, SetLibPathAsCurrentDir, CheckFiles, ImportFilesToTable, ImportFileToTable, ExportFile, CreateAppFileTable, GetSpecFolder
 - `form/data/AuditTrail.cls`: 1 of 1 - FormObj
-- `form/filter/FilterControl.cls`: 17 of 17 - Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
-- `form/filter/FilterControl_DotNetLib.cls`: 17 of 17 - Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
-- `form/filter/FilterControlCollection.cls`: 16 of 16 - FilterValuesChanged, FilterValueRequest, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria
-- `form/filter/FilterControlCollection_DotNetLib.cls`: 11 of 11 - FilterValuesChanged, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, Clear, CriteriaString
-- `form/filter/FilterControlEventBridge.cls`: 2 of 2 - FilterValuesChanged, FilterValueRequest
-- `form/filter/FilterControlEventBridge_DotNetLib.cls`: 1 of 1 - FilterValuesChanged
-- `form/filter/FilterControlManager.cls`: 11 of 11 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
-- `form/filter/FilterControlManager_DotNetLib.cls`: 7 of 7 - FilterStringChanged, FilterControls, CreateFilterString, AutoFilterOn, UseFilter, RemoveFilter
+- `form/filter/FilterControl.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
+- `form/filter/FilterControl_DotNetLib.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
+- `form/filter/FilterControlCollection.cls`: 19 of 19 - FilterValuesChanged, FilterValueRequest, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria, ConfigSqlStatement
+- `form/filter/FilterControlCollection_DotNetLib.cls`: 13 of 13 - FilterValuesChanged, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, Clear, CriteriaString
+- `form/filter/FilterControlEventBridge.cls`: 4 of 4 - FilterValuesChanged, FilterValueRequest, RaiseFilterValueChanged, RaiseFilterValueRequest
+- `form/filter/FilterControlEventBridge_DotNetLib.cls`: 2 of 2 - FilterValuesChanged, RaiseFilterValueChanged
+- `form/filter/FilterControlManager.cls`: 14 of 14 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
+- `form/filter/FilterControlManager_DotNetLib.cls`: 9 of 9 - FilterStringChanged, SqlTool, FilterControls, CreateFilterString, AutoFilterOn, UseFilter, RemoveFilter
 - `form/filter/FilterControlTagConverter.cls`: 1 of 1 - AddFilterControls
 - `form/FilterFormHandler.cls`: 26 of 59 - FF_FieldType, FF_FilterMode, Self, Dispose, DisableStartUpFilter, FilterControlManager, FilterControls, AddFilter, NoDirectFiltering, AdditionialFilter, OrderParams, SetFilter, Filters, DeleteFilters, ClearFilters, GetFormFilter, UseFilter, ApplyFilter, ListForm, ShiftMode
 - `form/FormHandler.cls`: 6 of 34 - InstanceTabNameMode, Dispose, EditMode, ToggleEditMode, ChangeEditMode
@@ -101,7 +101,7 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `form/sort/FormSortingControl.cls`: 12 of 12 - This, EventBridge, Control, OrderByStatement, GetOrderByString, SortSymbolString, SetSortSymbol, RemoveSortSymbol
 - `form/sort/FormSortingControlEventBridge.cls`: 2 of 2 - SortingControlClick, RaiseSortingControlClick
 - `form/sort/FormSortingExtension.cls`: 6 of 6 - OrderByChanged, Add, DefaultSortSymbolString, InitSortSymbolLabel, RepaintSortSymbol
-- `localization/L10nDict.cls`: 14 of 14 - LanguageChanged, DictionaryRefreshed, LangCode, BaseLangCode, LangSeparatorChar, GetUserLanguageID, Text, ControlTag, TranslateControls, MsgBox, InputBox
+- `localization/L10nDict.cls`: 15 of 15 - LanguageChanged, DictionaryRefreshed, CreateL10nDictTable, LangCode, BaseLangCode, LangSeparatorChar, GetUserLanguageID, Text, ControlTag, TranslateControls, MsgBox, InputBox
 - `localization/L10nTools.bas`: 3 of 3 - L10n, MsgBox, InputBox
 - `math/Decimal2.cls`: 3 of 6 - NewValue, Value
 - `math/MathConstants.bas`: 7 of 7 - MaxValue, MinValue, e, EulerConstant, epsilon, GoldenRatio, pi
@@ -110,10 +110,10 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `text/String2.cls`: 17 of 17 - NewValue, Value, IsNullOrEmpty, ToString, ToString2, PadLeft, PadRight, Contains, EndsWith, StartsWith, length, Lenght, Append, Trim, Substring, InsertAt
 - `text/StringCollection.cls`: 1 of 9 - Item
 - `text/StringTools.bas`: 2 of 16 - Format, FormatX
-- `usability/ApplicationHandler_DirTextbox.cls`: 3 of 6 - ApplicationHandlerRef, ExtensionKey, TextBox
+- `usability/ApplicationHandler_DirTextbox.cls`: 5 of 8 - ApplicationHandlerRef, ExtensionKey, InstanceKey, TextBox
 - `usability/CalculationTextBox.cls`: 5 of 5 - CalculationErrorResponseMode, Calculated, CalculationError, Init, TextBox
 - `usability/ComboboxFilterControl.cls`: 9 of 9 - Changed, EmptySearchRecordset, MissingDataRecordset, BeforeCreateSearchResultRecordset, Dispose, Init, DeactivateSearchMode, FilterValues, LastFilterValue
-- `usability/OptionManager.cls`: 9 of 9 - Setting, SettingByName, KeyName, Count, DataSource, UpdateEnum
+- `usability/OptionManager.cls`: 10 of 10 - Setting, SettingByName, KeyName, Count, DataSource, UpdateEnum, DeleteByName
 - `usability/OptionManagerSetup.bas`: 3 of 3 - OptionManagerSetup_SetupTable, OptionManagerSetup_CreateHelperModule, OptionManagerSetup_RemoveSelf
 - `user/login/LoginForm.frm`: 2 of 2 - Logon, Cancelled
 - `user/login/LoginFormBridge.cls`: 4 of 4 - LoginChecker, Caption, LoginForm, Login
