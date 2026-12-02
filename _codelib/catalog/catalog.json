@@ -2667,6 +2667,9 @@
           "summary": "Replacement for CurrentDb or CodeDb (default: CodeDb)."
         },
         {
+          "signature": "Friend Property Set AppDb(ByVal DbRef As DAO.Database)"
+        },
+        {
           "signature": "Function GetTransferValue(Optional ByVal ValueIfNull As Variant = Null, Optional ByVal NoDel As Boolean = False) As Variant"
         },
         {
@@ -2676,7 +2679,22 @@
           "signature": "Property Get PublicPath() As String"
         },
         {
+          "signature": "Friend Property Let PublicPath(ByVal NewPublicPath As String)"
+        },
+        {
           "signature": "Property Get ApplicationTitle() As String"
+        },
+        {
+          "signature": "Friend Property Let ApplicationTitle(ByVal AppTitle As String)"
+        },
+        {
+          "signature": "Friend Sub SetAppIcon(ByVal AppIconFile As String, Optional ByVal UseAppIconForFrmRpt As Boolean = True)"
+        },
+        {
+          "signature": "Friend Property Let StartUpForm(ByVal StartUpFormName As String)"
+        },
+        {
+          "signature": "Friend Property Let StartUpMenuBar(ByVal MenuBarName As String)"
         },
         {
           "signature": "Sub SetApplicationProperty(ByVal PropName As String, ByVal PropValue As Variant, Optional ByVal PropType As Long = dbText)"
@@ -2687,6 +2705,10 @@
         {
           "signature": "Function CreateAppFile(ByVal FileID As String, ByVal FileName As String) As Boolean",
           "summary": "Extract file from AppFile table"
+        },
+        {
+          "signature": "Friend Function SaveAppFile(ByVal FileID As String, ByVal FileName As String, Optional ByVal SaveVersion As Boolean = False, Optional ByVal ExtFieldName As String, Optional ByVal ExtFieldValue As Variant) As Boolean",
+          "summary": "Save file to AppFile table"
         },
         {
           "signature": "Function NewerAppVersionExists() As Boolean"
@@ -3072,7 +3094,16 @@
           "signature": "Property Let LicenseKey(newValue As String)"
         },
         {
+          "signature": "Friend Function GenerateKey(ByVal sLicenseName As String, ByVal sApplicationKey As String, ByVal lLicenseKey_KeyLen As Long, Optional ByVal sLicenseKey_Prefix As String = vbNullString, Optional ByVal sLicenseKey_Suffix As String = vbNullString, Optional ByVal lLicenseKey_Loops As Long = 0) As String"
+        },
+        {
+          "signature": "Friend Function VerifyLicense(Optional ByRef sMsg As String) As Boolean"
+        },
+        {
           "signature": "Sub RemoveLicenseKey()"
+        },
+        {
+          "signature": "Friend Sub Save()"
         }
       ]
     },
@@ -3600,6 +3631,9 @@
           "signature": "Property Set CurrentDb(ByRef NewCurrentDb As DAO.Database)"
         },
         {
+          "signature": "Friend Property Get CurrentDbReferenceOnly() As DAO.Database"
+        },
+        {
           "signature": "Function Execute(ByVal Query As String, Optional ByVal Options As DAO.RecordsetOptionEnum) As Long",
           "summary": "Execute SQL statement"
         },
@@ -3988,11 +4022,19 @@
           "signature": "Property Set CurrentConnection(ByRef NewConnection As ADODB.Connection)"
         },
         {
+          "signature": "Friend Property Get OledbConnectionString() As String",
+          "summary": "OledbConnectionString = <data.adodb.AdodbHandler::ConnectionString>"
+        },
+        {
           "signature": "Property Let OledbConnectionString(ByVal NewConnectionString As String)"
         },
         {
           "signature": "Property Get ODBC() As OdbcHandler",
           "summary": "Instance of <data.odbc.OdbcHandler>"
+        },
+        {
+          "signature": "Friend Property Get OdbcConnectionString() As String",
+          "summary": "OdbcConnectionString = <data.odbc.OdbcHandler::ConnectionString>"
         },
         {
           "signature": "Property Let OdbcConnectionString(ByVal NewConnectionString As String)"
@@ -4105,8 +4147,23 @@
           "summary": "Name of the database user"
         },
         {
+          "signature": "Friend Property Let DbUserPassword(ByVal NewValue As String)"
+        },
+        {
           "signature": "Property Get SavePassword() As Boolean",
           "summary": "Setting from the connection parameters whether password should be saved for linked tables"
+        },
+        {
+          "signature": "Friend Property Get ConnectionStrings() As DbmsConnectionStrings",
+          "summary": "ODBC and OLEDB Connectionstring"
+        },
+        {
+          "signature": "Friend Property Get OledbConnectionString() As String",
+          "summary": "OledbConnectionString"
+        },
+        {
+          "signature": "Friend Property Get OdbcConnectionString(Optional ByVal WithoutUserInfo As Boolean = False) As String",
+          "summary": "OdbcConnectionString"
         },
         {
           "signature": "Function CheckConnection(Optional ByRef ErrMsg As String = vbNullString) As Boolean",
@@ -4340,6 +4397,25 @@
           "signature": "Property Let DefaultConcatOperator(ByVal NewValue As SqlLogicalOperator)"
         },
         {
+          "signature": "Friend Property Get SqlTool() As SqlTools",
+          "summary": "SqlTools instance to be used (if not set, clone of global SqlTools instance is used)"
+        },
+        {
+          "signature": "Friend Property Set SqlTool(ByVal NewRef As SqlTools)"
+        },
+        {
+          "signature": "Friend Sub SelectSqlDialect(ByVal UseDialect As SqlDialect, Optional ByVal SqlDateFormat As String, Optional ByVal SqlBooleanTrueString As String, Optional ByVal SqlWildCardString As String)",
+          "summary": "Config sql text output format for specific sql dialect"
+        },
+        {
+          "signature": "Friend Sub ConfigSqlFormat(ByVal SqlDateFormat As String, ByVal SqlBooleanTrueString As String, ByVal SqlWildCardString As String)",
+          "summary": "Config sql text output format for specific sql dialect"
+        },
+        {
+          "signature": "Friend Sub ConfigSqlStatement(ByVal SqlPrefix As String, ByVal SqlSuffix As String, ByVal ConditionPrefix As String, Optional ByVal IgnoreSqlPreSuffixIfEmptyFilter As Boolean = False)",
+          "summary": "Auxiliary function for setting SQL texts if this class is used in other filter builder classes. (e.g. in form.filter.FilterControlCollection)"
+        },
+        {
           "signature": "Sub Add(ByVal FieldName As String, ByVal FieldDataType As SqlFieldDataType, ByVal RelationalOperator As SqlRelationalOperators, ByVal Value As Variant, Optional ByVal Value2 As Variant = Null, Optional ByVal IgnoreValue As Variant = Null)",
           "summary": "Add filter criteria definition (uses: data.SqlTools.BuildCriteria)"
         },
@@ -4478,6 +4554,13 @@
         },
         {
           "signature": "Sub Dispose()"
+        },
+        {
+          "signature": "Friend Property Get HooksEnabled() As Boolean",
+          "summary": "Active Hooks"
+        },
+        {
+          "signature": "Friend Property Let HooksEnabled(ByVal NewValue As Boolean)"
         },
         {
           "signature": "Property Get CurrentDb() As DAO.Database",
@@ -4665,6 +4748,14 @@
           "summary": "Create a new instance"
         },
         {
+          "signature": "Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString)",
+          "summary": "Config sql text output format for specific sql dialect"
+        },
+        {
+          "signature": "Friend Sub InitSqlFormat(ByVal SqlDateFormat As String, ByVal SqlBooleanTrueString As String, ByVal SqlWildCardString As String)",
+          "summary": "Config sql text output format for specific sql dialect"
+        },
+        {
           "signature": "Property Get DAO() As SqlTools",
           "summary": "SqlTools instance configured for DAO-SQL (Jet/ACE)"
         },
@@ -4714,8 +4805,14 @@
           "summary": "Convert numeric value to string for SQL statement assembled by VBA."
         },
         {
+          "signature": "Friend Function ConvertToNumeric(ByVal Value As Variant) As Variant"
+        },
+        {
           "signature": "Function BooleanToSqlText(ByVal Value As Variant, Optional ByVal TrueString As String = SQL_DEFAULT_BOOLTRUESTRING) As String",
           "summary": "Prepare Boolean for SQL text"
+        },
+        {
+          "signature": "Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelationalOperators) As String"
         }
       ]
     },
@@ -5058,7 +5155,35 @@
           "summary": "(Re)Initializes the DotNetLib integration"
         },
         {
+          "signature": "Friend Property Get DefaultLibPath() As String"
+        },
+        {
+          "signature": "Friend Property Get AssemblyDebugFolder() As String"
+        },
+        {
+          "signature": "Friend Property Let AssemblyDebugFolder(ByVal NewValue As String)"
+        },
+        {
+          "signature": "Friend Property Get LibPath() As String",
+          "summary": "Folder of the library files"
+        },
+        {
+          "signature": "Friend Property Let LibPath(ByVal NewValue As String)"
+        },
+        {
+          "signature": "Friend Sub SetLibPathAsCurrentDir(Optional ByVal CurLibPath As String = vbNullString)"
+        },
+        {
+          "signature": "Friend Sub CheckFiles()"
+        },
+        {
+          "signature": "Friend Sub ImportFilesToTable()"
+        },
+        {
           "signature": "Sub ImportFileToTable(ByVal FileName As String, ByVal DestinationFolder As String, Optional ByVal SaveVersion As Boolean = False, Optional ByVal EarlyBindingRefName As String = vbNullString, Optional ByVal ExternFilePath As String = vbNullString)"
+        },
+        {
+          "signature": "Friend Sub ExportFile(Optional ByVal FileName As String = vbNullString)"
         },
         {
           "signature": "Function CreateAppFileTable() As Boolean"
@@ -5211,6 +5336,15 @@
       "executes": [],
       "publicMembers": [
         {
+          "signature": "Friend Sub Dispose()"
+        },
+        {
+          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
+        },
+        {
+          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
+        },
+        {
           "signature": "Property Get Self() As FilterControl"
         },
         {
@@ -5289,6 +5423,15 @@
       "examples": [],
       "executes": [],
       "publicMembers": [
+        {
+          "signature": "Friend Sub Dispose()"
+        },
+        {
+          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
+        },
+        {
+          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
+        },
         {
           "signature": "Property Get Self() As FilterControl"
         },
@@ -5384,6 +5527,12 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
+          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
+        },
+        {
+          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
+        },
+        {
           "signature": "Property Get Self() As FilterControlCollection"
         },
         {
@@ -5424,6 +5573,9 @@
         },
         {
           "signature": "Function AddExistsCriteria( ByVal SelectFromText As String, Optional ByVal IgnoreIfExistsStatementHasNoCriteria As Boolean = False, Optional ByVal SubSelectConcatOperator As SqlLogicalOperator = SqlLogicalOperator.SQL_And, Optional ByVal UseNotExists As Boolean = False, Optional ByVal UseWhereReplacementTextInFromText As Boolean = False ) As FilterControlCollection"
+        },
+        {
+          "signature": "Friend Sub ConfigSqlStatement(ByVal SqlPrefix As String, ByVal SqlSuffix As String, ByVal ConditionPrefix As String, Optional ByVal IgnoreSqlPreSuffixIfEmptyFilter As Boolean = False)"
         }
       ]
     },
@@ -5456,6 +5608,12 @@
       "publicMembers": [
         {
           "signature": "Event FilterValuesChanged()"
+        },
+        {
+          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
+        },
+        {
+          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
         },
         {
           "signature": "Property Get Self() As FilterControlCollection"
@@ -5521,6 +5679,12 @@
         },
         {
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
+        },
+        {
+          "signature": "Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)"
+        },
+        {
+          "signature": "Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         }
       ]
     },
@@ -5552,6 +5716,9 @@
       "publicMembers": [
         {
           "signature": "Event FilterValuesChanged(ByVal FilterControlRef As FilterControl)"
+        },
+        {
+          "signature": "Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)"
         }
       ]
     },
@@ -5595,6 +5762,15 @@
         },
         {
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
+        },
+        {
+          "signature": "Friend Property Get SqlTool() As SqlTools"
+        },
+        {
+          "signature": "Friend Property Set SqlTool(ByVal NewRef As SqlTools)"
+        },
+        {
+          "signature": "Friend Sub ConfigSqlFormat(ByVal SqlDateFormat As String, ByVal SqlBooleanTrueString As String, ByVal SqlWildCardString As String)"
         },
         {
           "signature": "Property Get FilterControls() As FilterControlCollection"
@@ -5655,6 +5831,12 @@
       "publicMembers": [
         {
           "signature": "Event FilterStringChanged(ByVal NewFilterString As String)"
+        },
+        {
+          "signature": "Friend Property Get SqlTool() As ACLibSqlTools.ISqlConverter"
+        },
+        {
+          "signature": "Friend Property Set SqlTool(ByVal NewRef As ACLibSqlTools.ConditionStringBuilder)"
         },
         {
           "signature": "Property Get FilterControls() As FilterControlCollection"
@@ -6736,6 +6918,9 @@
           "signature": "Event DictionaryRefreshed()"
         },
         {
+          "signature": "Friend Function CreateL10nDictTable() As Boolean"
+        },
+        {
           "signature": "Property Get LangCode() As String"
         },
         {
@@ -7728,6 +7913,12 @@
           "signature": "Property Get ExtensionKey() As String"
         },
         {
+          "signature": "Friend Property Get InstanceKey() As String"
+        },
+        {
+          "signature": "Friend Property Let InstanceKey(ByVal Key As String)"
+        },
+        {
           "signature": "Property Get BaseFolderPath() As String",
           "summary": "Base folder (prepended to the text in the text box)"
         },
@@ -7893,6 +8084,9 @@
         },
         {
           "signature": "Sub UpdateEnum()"
+        },
+        {
+          "signature": "Friend Sub DeleteByName(ByVal KeyName As String)"
         }
       ]
     },

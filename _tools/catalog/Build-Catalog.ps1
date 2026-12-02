@@ -7,9 +7,9 @@
       catalog.md   - recipes and one line per module, grouped by folder (overview for humans and AI agents)
       catalog.json - details (format version 2, used by the ACLib Import Wizard MCP server):
                      dependencies (direct/transitive), used-by, references, tests, same object name,
-                     examples, executes, public members (signature and NaturalDocs summary),
+                     examples, executes, public and friend members (signature and NaturalDocs summary),
                      recipes from _codelib/recipes (title, keywords, imports, files)
-      report.md    - modules without <description> tag, header issues, public members without description
+      report.md    - modules without <description> tag, header issues, public and friend members without description
 
     Files in _test, _examples, _codelib, _dotnetlib and _tools are not listed in the catalog,
     but they are used to resolve dependencies.
@@ -188,7 +188,7 @@ function Remove-TrailingComment {
 function Get-PublicMembers {
     param([string[]]$CodeLines)
 
-    $MemberPattern = '^\s*(?:Public\s+)?(?:Static\s+)?(Sub|Function|Property\s+Get|Property\s+Let|Property\s+Set|Event|Enum|Type)\s+(\w+)'
+    $MemberPattern = '^\s*(?:(?:Public|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property\s+Get|Property\s+Let|Property\s+Set|Event|Enum|Type)\s+(\w+)'
     $Result = New-Object System.Collections.Generic.List[object]
     $Seen = @{}
 
