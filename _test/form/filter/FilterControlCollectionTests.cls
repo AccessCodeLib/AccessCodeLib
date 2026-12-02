@@ -28,6 +28,8 @@ Attribute VB_Exposed = False
 Option Compare Text
 Option Explicit
 
+Private Const TestFormName As String = "FilterControlTestForm"
+
 Private TestForm As Form_FilterControlTestForm
 Private FilterCtrCol As FilterControlCollection
 Private TestSqlTools As SqlTools
@@ -36,8 +38,8 @@ Private TestSqlTools As SqlTools
 ' Test Preparation / Cleanup
 '--------------------------------------------------------------------
 Public Sub Setup()
-   Set TestForm = New Form_FilterControlTestForm
-   TestForm.Visible = True
+   DoCmd.OpenForm TestFormName
+   Set TestForm = Forms(TestFormName)
    Set FilterCtrCol = New FilterControlCollection
    Set TestSqlTools = SqlTools.FromDialect(SqlDialect.SQL_DAO, "\#yyyy-mm-dd\#")
 End Sub
@@ -46,6 +48,7 @@ Public Sub Teardown()
    Set FilterCtrCol = Nothing
    Set TestForm = Nothing
    Set TestSqlTools = Nothing
+   DoCmd.Close acForm, TestFormName
 End Sub
 
 '--------------------------------------------------------------------

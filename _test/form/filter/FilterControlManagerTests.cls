@@ -28,6 +28,8 @@ Attribute VB_Exposed = False
 Option Compare Text
 Option Explicit
 
+Private Const TestFormName As String = "FilterControlTestForm"
+
 Private TestForm As Form_FilterControlTestForm
 Private WithEvents m_FilterControlManager As FilterControlManager
 Attribute m_FilterControlManager.VB_VarHelpID = -1
@@ -40,8 +42,8 @@ Private m_FilterValuesChangedCount As Long
 ' Test Preparation / Cleanup
 '--------------------------------------------------------------------
 Public Sub Setup()
-   Set TestForm = New Form_FilterControlTestForm
-   TestForm.Visible = True
+   DoCmd.OpenForm TestFormName
+   Set TestForm = Forms(TestFormName)
 
    Set m_FilterControlManager = New FilterControlManager
    m_FilterControlManager.ConfigSqlFormat "\#yyyy-mm-dd\#", "True", "*"
@@ -55,6 +57,7 @@ End Sub
 Public Sub Teardown()
    Set m_FilterControlManager = Nothing
    Set TestForm = Nothing
+   DoCmd.Close acForm, TestFormName
 End Sub
 
 '--------------------------------------------------------------------
