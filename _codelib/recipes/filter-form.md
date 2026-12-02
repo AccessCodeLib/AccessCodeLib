@@ -16,10 +16,15 @@ string as often as needed: form or subform filter, several lists each with its o
 - `form/filter/FilterControlManager.cls` - variant A: register the controls; auto filter, apply, reset and change
   events are built in. Shortest way when the values come from controls. Dependencies are added by the import
   (FilterControlCollection, FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools, StringCollection).
-- `data/FilterStringBuilder.cls` - variant B: a private function of the form module reads `Me.<control>` and returns
+- `data/FilterStringBuilder.cls` - variant B: a function of the form module reads `Me.<control>` and returns
   `.ToString`; the form calls it itself (button, AfterUpdate, code). For forms that control the flow themselves.
 
-The ACLib FilterFormWizard add-in generates the code of variant A for a form.
+The ACLib FilterFormWizard add-in generates the code of both variants for a form; the code below follows its
+structure.
+
+Design: the filter logic stays in the form and is still testable. A test opens the form hidden with
+`New Form_<Name>`, sets the controls and reads the filter string (see h); the members it needs are `Friend`.
+No own class for the filter values is needed for that.
 
 ## Usage
 
@@ -41,41 +46,62 @@ End Sub
 Private Sub InitFilterControlManager()
    Set m_FilterControlManager = New FilterControlManager
    m_FilterControlManager.ConfigSqlFormat "\#yyyy-mm-dd hh:nn:ss\#", "True", "*"   ' Access filter syntax (Jet/ACE)
+   InitFilterControls
+   m_FilterControlManager.AutoFilterOn = Nz(Me.chkAutoFilter.Value, False)   ' True: apply after every change
+End Sub
 
-   With m_FilterControlManager.FilterControls
-      .Add "CustomerName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtCustomerName
-      .Add "StatusID", SQL_Numeric, SQL_Equal, Me.cboStatus
-      .Add "OrderDate", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtOrderDateFrom, Me.txtOrderDateTo
+' Friend: readable from tests
+Friend Property Get FilterControlManager() As FilterControlManager
+   If m_FilterControlManager Is Nothing Then InitFilterControlManager
+   Set FilterControlManager = m_FilterControlManager
+End Property
+
+Private Sub InitFilterControls()
+   With FilterControlManager.FilterControls
+      .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtLastName
+      .Add "MembershipTypeID", SQL_Numeric, SQL_Equal, Me.cboMembershipType
+      .Add "MemberSince", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtMemberSinceFrom, Me.txtMemberSinceTo
    End With
-
-   m_FilterControlManager.AutoFilterOn = False   ' True: apply after every change of a filter control
 End Sub
 
 ' The filter has changed: apply it here and only here (AutoFilterOn: after every change, otherwise after ApplyFilter)
 Private Sub m_FilterControlManager_FilterStringChanged(ByVal NewFilterString As String)
-   ApplyFilterString NewFilterString
+   ApplyFilter NewFilterString
 End Sub
 
 ' A filter value has changed, the filter is not applied yet (with AutoFilterOn it follows right after this event)
 Private Sub m_FilterControlManager_FilterValuesChanged()
-   Me.cmdApplyFilter.FontBold = True
+   SetApplyFilterSignal
 End Sub
 
-Private Sub ApplyFilterString(ByVal FilterString As String)
-   Me.Filter = FilterString
-   Me.FilterOn = (Len(FilterString) > 0)
+Private Sub SetApplyFilterSignal()
+   If Me.chkAutoFilter.Value = False Then
+      Me.cmdApplyFilter.FontBold = True
+   End If
+End Sub
+
+Private Sub ApplyFilter(ByVal NewFilterString As String)
+   With Me                      ' or Me.sfrMembers.Form; several lists: see b
+      .Filter = NewFilterString
+      .FilterOn = (Len(.Filter) > 0)
+   End With
    Me.cmdApplyFilter.FontBold = False
 End Sub
 
+Private Sub RemoveFilter()
+'  FilterControlManager.RemoveFilter "1=0"  ' 1=0: show no records
+   FilterControlManager.RemoveFilter        ' clears the filter controls, shows all records
+End Sub
+
 Private Sub cmdApplyFilter_Click()
-   m_FilterControlManager.ApplyFilter
+   FilterControlManager.ApplyFilter
 End Sub
 
 Private Sub cmdRemoveFilter_Click()
-   m_FilterControlManager.RemoveFilter        ' clears the filter controls, raises FilterStringChanged("")
+   RemoveFilter
 End Sub
 
-Private Sub chkAutoFilter_AfterUpdate()
+Private Sub chkAutoFilter_Click()
    m_FilterControlManager.AutoFilterOn = Me.chkAutoFilter.Value   ' True applies the filter at once
 End Sub
 ```
@@ -83,49 +109,83 @@ End Sub
 Variant B - the form builds the string itself when it needs it:
 
 ```vba
-Private Sub cmdApplyFilter_Click()
-   ApplyFilterString BuildFilterString
+Private Sub RefreshFilter()
+   ApplyFilter GetFilterString()
 End Sub
 
-Private Sub cmdRemoveFilter_Click()
-   ClearFilterControls
-   ApplyFilterString vbNullString
+Private Sub ApplyFilter(ByVal NewFilterString As String)   ' as in variant A
+   With Me
+      .Filter = NewFilterString
+      .FilterOn = (Len(.Filter) > 0)
+   End With
+   Me.cmdApplyFilter.FontBold = False
 End Sub
 
-Friend Function BuildFilterString() As String        ' Friend: can be called from a test
+' Friend: readable from tests
+Friend Function GetFilterString() As String
    With New FilterStringBuilder
-      Set .SqlTool = SqlTools.DAO                     ' Access filter syntax (Jet/ACE)
-      .Add "CustomerName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtCustomerName.Value
-      .Add "StatusID", SQL_Numeric, SQL_Equal, Me.cboStatus.Value
-      .Add "OrderDate", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtOrderDateFrom.Value, Me.txtOrderDateTo.Value
-      BuildFilterString = .ToString                   ' "" if all controls are empty
+      .ConfigSqlFormat "\#yyyy-mm-dd hh:nn:ss\#", "True", "*"   ' Access filter syntax (Jet/ACE)
+      .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtLastName.Value
+      .Add "MembershipTypeID", SQL_Numeric, SQL_Equal, Me.cboMembershipType.Value
+      .Add "MemberSince", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtMemberSinceFrom.Value, Me.txtMemberSinceTo.Value
+      GetFilterString = .ToString()                   ' "" if all controls are empty
    End With
 End Function
 
-Private Sub ClearFilterControls()
-   Me.txtCustomerName.Value = Null
-   Me.cboStatus.Value = Null
-   Me.txtOrderDateFrom.Value = Null
-   Me.txtOrderDateTo.Value = Null
+Private Sub RemoveFilter()
+   RemoveFilterValues
+'  ApplyFilter "1=0"        ' show no records
+   ApplyFilter vbNullString ' show all records
 End Sub
 
-Private Sub ApplyFilterString(ByVal FilterString As String)
-   Me.Filter = FilterString
-   Me.FilterOn = (Len(FilterString) > 0)
+Private Sub RemoveFilterValues()
+   Dim fctl As Control
+   For Each fctl In GetFilterControls()
+      fctl.Value = Null
+   Next
+End Sub
+
+Private Function GetFilterControls() As Collection
+   Dim fctlCol As Collection
+   Set fctlCol = New Collection
+   fctlCol.Add Me.txtLastName
+   fctlCol.Add Me.cboMembershipType
+   fctlCol.Add Me.txtMemberSinceFrom
+   fctlCol.Add Me.txtMemberSinceTo
+   Set GetFilterControls = fctlCol
+End Function
+
+' AfterUpdate of every filter control: =FilterControlValueChanged()
+Private Function FilterControlValueChanged()
+   If Me.chkAutoFilter.Value = True Then
+      RefreshFilter
+   Else
+      Me.cmdApplyFilter.FontBold = True
+   End If
+End Function
+
+Private Sub cmdApplyFilter_Click()
+   RefreshFilter
+End Sub
+
+Private Sub cmdRemoveFilter_Click()
+   RemoveFilter
 End Sub
 ```
 
 ### b. One filter string for several lists
 
-Each list keeps its own base condition; the same string also fits a `RecordSource` or a report:
+`ApplyFilter` from a passes the string on; each list keeps its own base condition, and the same string also fits a
+`RecordSource` or a report:
 
 ```vba
 Private m_ReportFilter As String
 
-Private Sub m_FilterControlManager_FilterStringChanged(ByVal NewFilterString As String)
-   ApplyListFilter Me.sfrOpenOrders.Form, "StatusID = 1", NewFilterString
-   ApplyListFilter Me.sfrClosedOrders.Form, "StatusID = 9", NewFilterString
-   m_ReportFilter = NewFilterString   ' later: DoCmd.OpenReport "rptOrders", acViewPreview, , m_ReportFilter
+Private Sub ApplyFilter(ByVal NewFilterString As String)
+   ApplyListFilter Me.sfrActiveMembers.Form, "ExitDate Is Null", NewFilterString
+   ApplyListFilter Me.sfrFormerMembers.Form, "ExitDate Is Not Null", NewFilterString
+   m_ReportFilter = NewFilterString   ' later: DoCmd.OpenReport "rMemberList", acViewPreview, , m_ReportFilter
+   Me.cmdApplyFilter.FontBold = False
 End Sub
 
 Private Sub ApplyListFilter(ByVal ListForm As Form, ByVal BaseCriteria As String, ByVal FilterString As String)
@@ -143,18 +203,18 @@ End Sub
 From **or** to may be empty:
 
 ```vba
-.Add "OrderDate", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtOrderDateFrom, Me.txtOrderDateTo
-.Add "Amount", SQL_Numeric, SQL_Between, Me.txtAmountFrom, Me.txtAmountTo
+.Add "MemberSince", SQL_Date, SQL_Between + SQL_Add_WildCardSuffix, Me.txtMemberSinceFrom, Me.txtMemberSinceTo
+.Add "MemberNo", SQL_Numeric, SQL_Between, Me.txtMemberNoFrom, Me.txtMemberNoTo
 ' variant B: the same with .Value of both controls
 ```
 
-| from | to | OrderDate (with `SQL_Add_WildCardSuffix`: whole end day) | Amount |
+| from | to | MemberSince (with `SQL_Add_WildCardSuffix`: whole end day) | MemberNo |
 |---|---|---|---|
-| 01.05.2024 | 31.05.2024 | `OrderDate >= #2024-05-01 00:00:00# And OrderDate < #2024-06-01 00:00:00#` | `Amount Between 10 And 20` |
-| 01.05.2024 | (empty) | `OrderDate >= #2024-05-01 00:00:00#` | `Amount >= 10` |
-| (empty) | 31.05.2024 | `OrderDate < #2024-06-01 00:00:00#` | `Amount <= 20` |
+| 01.01.2020 | 31.12.2023 | `MemberSince >= #2020-01-01 00:00:00# And MemberSince < #2024-01-01 00:00:00#` | `MemberNo Between 100 And 199` |
+| 01.01.2020 | (empty) | `MemberSince >= #2020-01-01 00:00:00#` | `MemberNo >= 100` |
+| (empty) | 31.12.2023 | `MemberSince < #2024-01-01 00:00:00#` | `MemberNo <= 199` |
 
-With `SQL_Add_WildCardSuffix` a number includes following digits: to `20` gives `Amount < 21`.
+With `SQL_Add_WildCardSuffix` a number includes following digits: a fee up to `20` gives `MembershipFee < 21`.
 
 ### d. Several values in one control
 
@@ -162,12 +222,12 @@ With `SQL_Add_WildCardSuffix` a number includes following digits: to `20` gives 
 separators do not matter.
 
 ```vba
-.Add "CustomerName", SQL_Text, SQL_Like + SQL_SplitValueToArray, Me.txtCustomerName
-'   Mül* ; Mc*       => (CustomerName Like 'Mül*' Or CustomerName Like 'Mc*')
-.Add "CustomerName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_SplitValueToArray, Me.txtCustomerName
-'   Mül ; Mc         => (CustomerName Like 'Mül*' Or CustomerName Like 'Mc*')
+.Add "LastName", SQL_Text, SQL_Like + SQL_SplitValueToArray, Me.txtLastName
+'   Mül* ; Mc*       => (LastName Like 'Mül*' Or LastName Like 'Mc*')
+.Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_SplitValueToArray, Me.txtLastName
+'   Mül ; Mc         => (LastName Like 'Mül*' Or LastName Like 'Mc*')
 .Add "Notes", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_Add_WildCardPrefix + SQL_SplitValueToArray, Me.txtNotes
-'   urgent + phone   => (Notes Like '*urgent*' And Notes Like '*phone*')
+'   coach + youth    => (Notes Like '*coach*' And Notes Like '*youth*')
 .Add "CountryCode", SQL_Text, SQL_In + SQL_SplitValueToArray, Me.txtCountries
 '   AT; DE; CH       => (CountryCode In ('AT','DE','CH'))
 ```
@@ -184,73 +244,99 @@ Number and date controls with `SQL_Equal` accept an operator or a range in the v
 
 | control | input | criteria |
 |---|---|---|
-| number | `10-20` or `10..20` | `Amount Between 10 And 20` |
-| number | `10-20*` | `Amount >= 10 And Amount < 21` |
-| number | `>100`, `<=100` | `Amount > 100`, `Amount <= 100` |
-| number | `1,5*` (decimal separator of the regional settings) | `Amount >= 1.5 And Amount < 1.6` |
-| number | `*` | `Amount Is Not Null` |
-| date | `01.12.2023-05.12.2023` | `OrderDate Between #2023-12-01 00:00:00# And #2023-12-05 00:00:00#` |
-| date | `<=2023-12-10` | `OrderDate <= #2023-12-10 00:00:00#` |
+| number (`MemberNo`) | `100-199` or `100..199` | `MemberNo Between 100 And 199` |
+| number (`MemberNo`) | `>500`, `<=500` | `MemberNo > 500`, `MemberNo <= 500` |
+| number (`MembershipFee`) | `10-20*` | `MembershipFee >= 10 And MembershipFee < 21` |
+| number (`MembershipFee`) | `12,5*` (decimal separator of the regional settings) | `MembershipFee >= 12.5 And MembershipFee < 12.6` |
+| number (`MembershipFee`) | `*` | `MembershipFee Is Not Null` |
+| date (`BirthDate`) | `01.12.2000-05.12.2000` | `BirthDate Between #2000-12-01 00:00:00# And #2000-12-05 00:00:00#` |
+| date (`BirthDate`) | `<=2000-12-10` | `BirthDate <= #2000-12-10 00:00:00#` |
 
 ### f. Conditions on a detail table
 
 A sub-select avoids duplicate rows of a JOIN; `True` = no condition while the inner controls are empty:
 
 ```vba
-With m_FilterControlManager.FilterControls        ' variant B: the same methods of FilterStringBuilder with values
-   With .AddSubSelectCriteria("OrderID", SQL_In, "Select OrderID From tblOrderItem", True)
-      .Add "ProductID", SQL_Numeric, SQL_Equal, Me.cboProduct
+With FilterControlManager.FilterControls          ' in InitFilterControls; variant B: the same methods of FilterStringBuilder with values
+   With .AddSubSelectCriteria("idMember", SQL_In, "Select fiMember From tMemberDepartment", True)
+      .Add "fiDepartment", SQL_Numeric, SQL_Equal, Me.cboDepartment
    End With
-   ' OrderID In (Select OrderID From tblOrderItem Where (ProductID = 7))
+   ' idMember In (Select fiMember From tMemberDepartment Where (fiDepartment = 7))
 
-   With .AddExistsCriteria("Select 1 From tblOrderItem AS I [WhereStatement] And I.OrderID = tblOrder.OrderID", _
+   With .AddExistsCriteria("Select 1 From tFeePayment AS P [WhereStatement] And P.fiMember = tMember.idMember", _
                            True, SQL_And, False, True)
-      .Add "I.Quantity", SQL_Numeric, SQL_GreaterThan + SQL_Equal, Me.txtMinQuantity
+      .Add "P.PaymentYear", SQL_Numeric, SQL_Equal, Me.txtPaymentYear
    End With
-   ' Exists (Select 1 From tblOrderItem AS I Where ((I.Quantity >= 10)) And I.OrderID = tblOrder.OrderID)
+   ' Exists (Select 1 From tFeePayment AS P Where ((P.PaymentYear = 2024)) And P.fiMember = tMember.idMember)
 End With
 ```
 
 ### g. Set values by code, reset
 
 Setting a control value by code raises no AfterUpdate, so the manager does not notice it: apply the filter explicitly.
+The condition can still use an index: the function is on the value side, not on the field.
 
 ```vba
-' e.g. after DoCmd.OpenForm "frmOrders": Forms("frmOrders").ShowCustomerOrders "Müller"
-Public Sub ShowCustomerOrders(ByVal CustomerName As String)
-   Me.txtCustomerName.Value = CustomerName
-   m_FilterControlManager.ApplyFilter              ' variant B: ApplyFilterString BuildFilterString
+' e.g. button "members for more than 5 years", or from another form:
+' DoCmd.OpenForm "fFilterFormPattern": Forms("fFilterFormPattern").ShowLongTermMembers 5
+Public Sub ShowLongTermMembers(ByVal MinYears As Long)
+   Me.txtMemberSinceFrom.Value = Null
+   Me.txtMemberSinceTo.Value = DateAdd("yyyy", -MinYears, Date)
+   FilterControlManager.ApplyFilter              ' variant B: RefreshFilter
 End Sub
+' => (MemberSince < #<5 years ago + 1 day> 00:00:00#): the whole to day included (SQL_Add_WildCardSuffix)
 
 Private Sub ShowNoRecordsUntilFiltered()
-   m_FilterControlManager.RemoveFilter "1=0"       ' clears the controls, empty list (e.g. large tables at start)
-End Sub
+   FilterControlManager.RemoveFilter "1=0"       ' clears the controls, empty list (e.g. large tables at start)
+End Sub                                          ' variant B: RemoveFilterValues, then ApplyFilter "1=0"
 ```
 
 ### h. Test the form
 
-Open the form in an AccUnit test, set the controls and check the filter string. Pattern for the classes themselves:
-`_test/form/filter/FilterControlManagerTests.cls` and `_test/form/filter/FilterControlCollectionTests.cls` with
-`_test/form/filter/FilterControlTestForm.frm`.
+An AccUnit test class opens the form hidden, sets the controls and reads the filter string directly: variant A via
+the `Friend` property `FilterControlManager` (`CreateFilterString`), variant B via the `Friend` function
+`GetFilterString`. Messages (e.g. an error of the data layer) are shown only by the event handlers such as
+`cmdApplyFilter_Click`, not by the code that builds or applies the filter string, so the tests run without dialogs.
 
 ```vba
-Public Sub ShowCustomerOrders_CustomerName_SetsFormFilter()
-   Dim OrdersForm As Form_frmOrders
-   Set OrdersForm = New Form_frmOrders             ' opens hidden, Form_Load runs
+Private m_Form As Form_fFilterFormPattern
 
-   OrdersForm.ShowCustomerOrders "Mül"
-
-   Assert.That OrdersForm.Filter, Iz.EqualTo("(CustomerName Like 'Mül*')")
+Public Sub Setup()
+   Set m_Form = New Form_fFilterFormPattern   ' opens hidden, Form_Load runs
 End Sub
 
-Public Sub BuildFilterString_DateTo_IncludesWholeDay()   ' variant B: call the Friend function
-   Dim OrdersForm As Form_frmOrders
-   Set OrdersForm = New Form_frmOrders
-   OrdersForm.txtOrderDateTo.Value = #5/31/2024#
+Public Sub Teardown()
+   Set m_Form = Nothing                       ' closes this form instance
+End Sub
 
-   Assert.That OrdersForm.BuildFilterString, Iz.EqualTo("(OrderDate < #2024-06-01 00:00:00#)")
+Public Sub FilterString_LastNameAndMembershipType_ReturnsCriteria()
+   m_Form.txtLastName.Value = "Mül"
+   m_Form.cboMembershipType.Value = 2
+
+   Assert.That m_Form.FilterControlManager.CreateFilterString, _
+               Iz.EqualTo("(LastName Like 'Mül*') And (MembershipTypeID = 2)")      ' variant A
+   ' variant B: Assert.That m_Form.GetFilterString, Iz.EqualTo(...)
+End Sub
+
+Public Sub ShowLongTermMembers_5Years_SetsFormFilter()
+   Dim Expected As String
+   Expected = "(MemberSince < " & Format$(DateAdd("yyyy", -5, Date) + 1, "\#yyyy-mm-dd hh:nn:ss\#") & ")"
+
+   m_Form.ShowLongTermMembers 5
+
+   Assert.That m_Form.Filter, Iz.EqualTo(Expected)
+End Sub
+
+Public Sub FilterString_EmptyControls_ReturnsEmptyString()
+   ' Iz.EqualTo distinguishes vbNullString and "": compare both as equal
+   Assert.That m_Form.FilterControlManager.CreateFilterString, _
+               Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
 End Sub
 ```
+
+Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form/filter/FilterFormPatternTestForm.frm`
+(the form code of a, both variants), `_test/form/filter/FilterControlManagerTests.cls` and
+`_test/form/filter/FilterControlCollectionTests.cls` with `_test/form/filter/FilterControlTestForm.frm`.
 
 ## Notes
 

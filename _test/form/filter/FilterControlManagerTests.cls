@@ -103,7 +103,7 @@ Public Sub SetValueByCode_AutoFilterOn_RaisesNoEvent()
 
    Assert.That m_FilterValuesChangedCount, Iz.EqualTo(0)
    Assert.That m_FilterStringChangedCount, Iz.EqualTo(1)   ' only from AutoFilterOn = True
-   Assert.That m_LastFilterString, Iz.EqualTo(vbNullString)
+   Assert.That m_LastFilterString, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
 
 End Sub
 
