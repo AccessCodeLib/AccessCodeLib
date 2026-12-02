@@ -1220,9 +1220,10 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
    If ValueSplitted Then
 
       If CriteriaConcatString = SqlOrConcatString Then
-      If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
-         Exit Function
-      End If
+         If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
+            TryBuildSplitToArrayCriteria = True
+            Exit Function
+         End If
       End If
 
       TryBuildSplitToArrayCriteria = TryBuildArrayCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria, CriteriaConcatString)
