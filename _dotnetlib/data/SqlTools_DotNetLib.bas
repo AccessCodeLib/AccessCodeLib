@@ -20,7 +20,7 @@ Attribute VB_Name = "SqlTools_DotNetLib"
 '  <file>_dotnetlib/data/SqlTools_DotNetLib.bas</file>
 '  <license>_codelib/license.bas</license>
 '  <use>_dotnetlib/integration/DotNetLibRepair.frm</use>
-'  <test>_test/data/SqlTools_DotNetLibTests.cls</test>
+'  <test>_dotnetlib/test/data/SqlTools_DotNetLibTests.cls</test>
 '  <description>Deprecated (not maintained since 2015): Factory for the .NET version of SqlTools (ACLib DotNetLib)</description>
 '  <example>_dotnetlib/examples/data/SqlTools_DotNetLib_Examples.bas</example>
 '</codelib>

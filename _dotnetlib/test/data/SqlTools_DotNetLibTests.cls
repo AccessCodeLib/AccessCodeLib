@@ -11,7 +11,7 @@ Option Compare Text
 Option Explicit
 
 '<codelib>
-'  <file>_test/data/SqlTools_DotNetLibTests.cls</file>
+'  <file>_dotnetlib/test/data/SqlTools_DotNetLibTests.cls</file>
 '  <license>_codelib/license.bas</license>
 '</codelib>
 
