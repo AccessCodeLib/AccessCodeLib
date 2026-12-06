@@ -306,7 +306,7 @@ End Sub
 ' Property: DAO
 '---------------------------------------------------------------------------------------
 '
-' SqlTools instance configured for DAO-SQL (Jet/ACE)
+' SqlTools instance configured for DAO-SQL (Jet/ACE).
 ' The split separators of the current instance are copied (they do not depend on the dialect).
 '
 '---------------------------------------------------------------------------------------
@@ -339,7 +339,7 @@ End Property
 ' Property: TSql
 '---------------------------------------------------------------------------------------
 '
-' SqlTools instance configured for T-SQL
+' SqlTools instance configured for T-SQL.
 ' The split separators of the current instance are copied (they do not depend on the dialect).
 '
 '---------------------------------------------------------------------------------------

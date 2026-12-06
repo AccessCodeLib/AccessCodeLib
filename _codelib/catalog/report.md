@@ -8,7 +8,7 @@
 | with `<description>` tag | 120 |
 | header summary only | 0 |
 | no description | 0 |
-| Public members with description | 475 of 1605 |
+| Public members with description | 477 of 1609 |
 | Header issues | 1 |
 
 ## Header issues
@@ -74,7 +74,7 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `data/DbConnectionManager.cls`: 3 of 8 - BeforeInitDbConnection, DbConnectionInitialized, SetUserData
 - `data/FilterStringBuilder.cls`: 2 of 15 - DefaultConcatOperator, SqlTool
 - `data/odbc/OdbcHandler.cls`: 5 of 35 - Dispose, HooksEnabled, CurrentDb, CurrentDbBE, ConnectionString
-- `data/SqlTools.cls`: 9 of 25 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, ConvertToNumeric, GetRelationalOperatorString
+- `data/SqlTools.cls`: 11 of 29 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, TextSplitOrSeparators, TextSplitAndSeparators, ConvertToNumeric, GetRelationalOperatorString
 - `data/SqlTools_DotNetLib.bas`: 1 of 1 - SqlTools
 - `datetime/DateTime2.cls`: 42 of 42 - NewValue, Value, Add, AddYear, AddQuarter, AddMonth, AddDayOfYear, AddDay, AddWeek, AddHour, AddMinute, AddSecond, GetYear, GetQuarter, GetMonth, GetMonthName, GetMonthNameShort, GetDayOfYear, GetDay, GetDayOfWeek, GetWeekDayName, GetWeekDayNameShort, GetWeekOfYear, GetHour, GetMinute, GetSecond, ToString, ToDate, FirstDayOfYear, FirstDayOfMonth, FirstDayOfQuarter, FirstDayOfWeek, LastDayOfYear, LastDayOfMonth, LastDayOfQuarter, LastDayOfWeek, TrimTime, GetTime, TrimDate, GetDate, Now
 - `file/FileTools.bas`: 2 of 24 - CreateDirectoryIfMissing, BuildFullFileName
