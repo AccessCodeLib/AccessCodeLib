@@ -4737,15 +4737,15 @@
         },
         {
           "signature": "Function FromDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools",
-          "summary": "Create a new instance with basic settings of the selected dialect"
+          "summary": "Create a new instance with basic settings of the selected dialect. The split separators of the current instance are copied."
         },
         {
           "signature": "Function Clone(Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString) As SqlTools",
-          "summary": "Create a new instance with basic settings of the current instance."
+          "summary": "Create a new instance with basic settings of the current instance. The split separators (<TextSplitOrSeparators>, <TextSplitAndSeparators>) are copied too."
         },
         {
           "signature": "Function NewInstance(ByVal NewSqlDateFormat As String, ByVal NewSqlBooleanTrueString As String, ByVal NewSqlWildCardString As String) As SqlTools",
-          "summary": "Create a new instance"
+          "summary": "Create a new instance (split separators with default values)"
         },
         {
           "signature": "Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, Optional ByVal NewSqlDateFormat As String = vbNullString, Optional ByVal NewSqlBooleanTrueString As String = vbNullString, Optional ByVal NewSqlWildCardString As String = vbNullString)",
@@ -4757,11 +4757,11 @@
         },
         {
           "signature": "Property Get DAO() As SqlTools",
-          "summary": "SqlTools instance configured for DAO-SQL (Jet/ACE)"
+          "summary": "SqlTools instance configured for DAO-SQL (Jet/ACE). The split separators of the current instance are copied (they do not depend on the dialect)."
         },
         {
           "signature": "Property Get TSql() As SqlTools",
-          "summary": "SqlTools instance configured for T-SQL"
+          "summary": "SqlTools instance configured for T-SQL. The split separators of the current instance are copied (they do not depend on the dialect)."
         },
         {
           "signature": "Property Get SqlWildCardString() As String",
@@ -4783,6 +4783,20 @@
         },
         {
           "signature": "Property Let SqlBooleanTrueString(ByVal NewValue As String)"
+        },
+        {
+          "signature": "Property Get TextSplitOrSeparators() As Variant",
+          "summary": "Separators that split a text filter value into Or parts (SQL_SplitValueToArray)"
+        },
+        {
+          "signature": "Property Let TextSplitOrSeparators(ByVal NewValue As Variant)"
+        },
+        {
+          "signature": "Property Get TextSplitAndSeparators() As Variant",
+          "summary": "Separators that split a text filter value into And parts (SQL_SplitValueToArray)"
+        },
+        {
+          "signature": "Property Let TextSplitAndSeparators(ByVal NewValue As Variant)"
         },
         {
           "signature": "Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As SqlFieldDataType, ByVal RelationalOperator As SqlRelationalOperators, ByVal FilterValue As Variant, Optional ByVal FilterValue2 As Variant = Null, Optional ByVal IgnoreValue As Variant, Optional ByVal DisableIgnoreNullValue As Boolean = False) As String",
@@ -4813,41 +4827,6 @@
         },
         {
           "signature": "Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelationalOperators) As String"
-        }
-      ]
-    },
-    {
-      "path": "data/SqlTools_DotNetLib.bas",
-      "name": "SqlTools_DotNetLib",
-      "kind": "module",
-      "description": "Factory for the .NET version of SqlTools (ACLib DotNetLib)",
-      "descriptionSource": "tag",
-      "predeclaredId": false,
-      "uses": [
-        "_dotnetlib/integration/DotNetLibRepair.frm"
-      ],
-      "usesTransitive": [
-        "_dotnetlib/integration/DotNetLibRepair.frm",
-        "_dotnetlib/integration/DotNetLibs.cls",
-        "_dotnetlib/integration/DotNetLibsSetup.bas",
-        "com/NetComDomain.cls",
-        "data/dao/DaoTools.bas",
-        "file/LibFiles.cls"
-      ],
-      "usedBy": [],
-      "replaces": [],
-      "sameObjectName": [],
-      "references": [],
-      "tests": [
-        "_test/data/SqlTools_DotNetLibTests.cls"
-      ],
-      "examples": [
-        "_examples/data/SqlTools_DotNetLib_Examples.bas"
-      ],
-      "executes": [],
-      "publicMembers": [
-        {
-          "signature": "Property Get SqlTools() As ACLibSqlTools.SqlToolsFactory"
         }
       ]
     },
@@ -5327,9 +5306,7 @@
         "form/filter/FilterControlEventBridge.cls"
       ],
       "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControl_DotNetLib.cls"
-      ],
+      "sameObjectName": [],
       "references": [],
       "tests": [],
       "examples": [],
@@ -5398,94 +5375,6 @@
       ]
     },
     {
-      "path": "form/filter/FilterControl_DotNetLib.cls",
-      "name": "FilterControl",
-      "kind": "class",
-      "description": "FilterControl variant using the .NET SqlTools (ACLib DotNetLib); alternative to FilterControl.cls",
-      "descriptionSource": "tag",
-      "predeclaredId": false,
-      "uses": [
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "usesTransitive": [
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "usedBy": [
-        "form/filter/FilterControlCollection_DotNetLib.cls",
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControl.cls"
-      ],
-      "references": [],
-      "tests": [],
-      "examples": [],
-      "executes": [],
-      "publicMembers": [
-        {
-          "signature": "Friend Sub Dispose()"
-        },
-        {
-          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
-        },
-        {
-          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
-        },
-        {
-          "signature": "Property Get Self() As FilterControl"
-        },
-        {
-          "signature": "Property Get Control() As Control"
-        },
-        {
-          "signature": "Property Set Control(ByVal NewRef As Control)"
-        },
-        {
-          "signature": "Property Get Control2() As Control"
-        },
-        {
-          "signature": "Property Set Control2(ByVal NewRef As Control)"
-        },
-        {
-          "signature": "Property Get SubControls() As Collection"
-        },
-        {
-          "signature": "Sub SetSubControls(ByVal SubControlArray As Variant)"
-        },
-        {
-          "signature": "Property Get DataField() As String"
-        },
-        {
-          "signature": "Property Let DataField(ByVal NewValue As String)"
-        },
-        {
-          "signature": "Property Get DataType() As ACLibSqlTools.FieldDataType"
-        },
-        {
-          "signature": "Property Let DataType(ByVal NewValue As ACLibSqlTools.FieldDataType)"
-        },
-        {
-          "signature": "Property Get RelationalOperator() As ACLibSqlTools.RelationalOperators"
-        },
-        {
-          "signature": "Property Let RelationalOperator(ByVal NewValue As ACLibSqlTools.RelationalOperators)"
-        },
-        {
-          "signature": "Property Get IgnoreValue() As Variant"
-        },
-        {
-          "signature": "Property Let IgnoreValue(ByVal NewValue As Variant)"
-        },
-        {
-          "signature": "Function CriteriaString(ByVal SqlConverterRef As ACLibSqlTools.ISqlConverter) As String"
-        },
-        {
-          "signature": "Sub RemoveFilterValue(Optional ByVal RaiseFilterValueChangedEvent As Boolean = True)"
-        }
-      ]
-    },
-    {
       "path": "form/filter/FilterControlCollection.cls",
       "name": "FilterControlCollection",
       "kind": "class",
@@ -5510,9 +5399,7 @@
         "form/filter/FilterControlTagConverter.cls"
       ],
       "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlCollection_DotNetLib.cls"
-      ],
+      "sameObjectName": [],
       "references": [],
       "tests": [
         "_test/form/filter/FilterControlCollectionTests.cls"
@@ -5580,74 +5467,6 @@
       ]
     },
     {
-      "path": "form/filter/FilterControlCollection_DotNetLib.cls",
-      "name": "FilterControlCollection",
-      "kind": "class",
-      "description": "FilterControlCollection variant using the .NET SqlTools (ACLib DotNetLib)",
-      "descriptionSource": "tag",
-      "predeclaredId": false,
-      "uses": [
-        "form/filter/FilterControl_DotNetLib.cls",
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "usesTransitive": [
-        "form/filter/FilterControl_DotNetLib.cls",
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "usedBy": [
-        "form/filter/FilterControlManager_DotNetLib.cls"
-      ],
-      "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlCollection.cls"
-      ],
-      "references": [],
-      "tests": [],
-      "examples": [],
-      "executes": [],
-      "publicMembers": [
-        {
-          "signature": "Event FilterValuesChanged()"
-        },
-        {
-          "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
-        },
-        {
-          "signature": "Friend Property Set EventBridge(ByVal NewRef As FilterControlEventBridge)"
-        },
-        {
-          "signature": "Property Get Self() As FilterControlCollection"
-        },
-        {
-          "signature": "Sub Add(ByVal DataFieldName As String, ByVal DataType As ACLibSqlTools.FieldDataType, ByVal RelationalOperator As ACLibSqlTools.RelationalOperators, ByVal ControlRef As Control, Optional ByVal Control2Ref As Control = Nothing, Optional ByVal IgnoreValue As Variant = Null)"
-        },
-        {
-          "signature": "Function AddGroup(Optional ByVal ConcatOperator As ACLibSqlTools.LogicalOperator = ACLibSqlTools.LogicalOperator.LogicalOperator_Or) As FilterControlCollection"
-        },
-        {
-          "signature": "Property Get ItemConcatOperator() As ACLibSqlTools.LogicalOperator"
-        },
-        {
-          "signature": "Property Let ItemConcatOperator(ByVal NewValue As ACLibSqlTools.LogicalOperator)"
-        },
-        {
-          "signature": "Sub AddMultiControlCriteria( ByVal DataFieldName As String, ByVal DataType As ACLibSqlTools.FieldDataType, ByVal RelationalOperator As ACLibSqlTools.RelationalOperators, ByVal IgnoreValue As Variant, ParamArray Controls() As Variant)"
-        },
-        {
-          "signature": "Property Get Items() As Collection"
-        },
-        {
-          "signature": "Sub RemoveFilterValues(Optional ByVal RaiseFilterValuesChangedEvent As Boolean = True)"
-        },
-        {
-          "signature": "Sub Clear()"
-        },
-        {
-          "signature": "Function CriteriaString(ByVal SqlToolsRef As ACLibSqlTools.ISqlConverter) As String"
-        }
-      ]
-    },
-    {
       "path": "form/filter/FilterControlEventBridge.cls",
       "name": "FilterControlEventBridge",
       "kind": "class",
@@ -5666,9 +5485,7 @@
         "form/filter/FilterControlCollection.cls"
       ],
       "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
+      "sameObjectName": [],
       "references": [],
       "tests": [],
       "examples": [],
@@ -5685,40 +5502,6 @@
         },
         {
           "signature": "Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
-        }
-      ]
-    },
-    {
-      "path": "form/filter/FilterControlEventBridge_DotNetLib.cls",
-      "name": "FilterControlEventBridge",
-      "kind": "class",
-      "description": "Internal event helper for the .NET (ACLib DotNetLib) filter controls",
-      "descriptionSource": "tag",
-      "predeclaredId": false,
-      "uses": [
-        "form/filter/FilterControl_DotNetLib.cls"
-      ],
-      "usesTransitive": [
-        "form/filter/FilterControl_DotNetLib.cls"
-      ],
-      "usedBy": [
-        "form/filter/FilterControl_DotNetLib.cls",
-        "form/filter/FilterControlCollection_DotNetLib.cls"
-      ],
-      "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlEventBridge.cls"
-      ],
-      "references": [],
-      "tests": [],
-      "examples": [],
-      "executes": [],
-      "publicMembers": [
-        {
-          "signature": "Event FilterValuesChanged(ByVal FilterControlRef As FilterControl)"
-        },
-        {
-          "signature": "Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)"
         }
       ]
     },
@@ -5743,9 +5526,7 @@
       ],
       "usedBy": [],
       "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlManager_DotNetLib.cls"
-      ],
+      "sameObjectName": [],
       "references": [],
       "tests": [
         "_test/form/filter/FilterControlManagerTests.cls",
@@ -5785,6 +5566,10 @@
           "signature": "Property Let AutoFilterOn(ByVal NewValue As Boolean)"
         },
         {
+          "signature": "Sub SetAutoFilterModeOn(ByVal NewValue As Boolean, Optional ByVal CallUseAutoFilterMode As Boolean = True)",
+          "summary": "Switch the auto filter mode on or off"
+        },
+        {
           "signature": "Sub UseAutoFilterMode()"
         },
         {
@@ -5795,66 +5580,6 @@
         },
         {
           "signature": "Sub RemoveFilter(Optional ByVal NewFilterString As String = vbNullString)"
-        }
-      ]
-    },
-    {
-      "path": "form/filter/FilterControlManager_DotNetLib.cls",
-      "name": "FilterControlManager",
-      "kind": "class",
-      "description": "FilterControlManager variant using the .NET SqlTools (ACLib DotNetLib)",
-      "descriptionSource": "tag",
-      "predeclaredId": false,
-      "uses": [
-        "_dotnetlib/integration/DotNetLibsSetup.bas",
-        "form/filter/FilterControlCollection_DotNetLib.cls"
-      ],
-      "usesTransitive": [
-        "_dotnetlib/integration/DotNetLibs.cls",
-        "_dotnetlib/integration/DotNetLibsSetup.bas",
-        "com/NetComDomain.cls",
-        "data/dao/DaoTools.bas",
-        "file/LibFiles.cls",
-        "form/filter/FilterControl_DotNetLib.cls",
-        "form/filter/FilterControlCollection_DotNetLib.cls",
-        "form/filter/FilterControlEventBridge_DotNetLib.cls"
-      ],
-      "usedBy": [],
-      "replaces": [],
-      "sameObjectName": [
-        "form/filter/FilterControlManager.cls"
-      ],
-      "references": [],
-      "tests": [],
-      "examples": [],
-      "executes": [],
-      "publicMembers": [
-        {
-          "signature": "Event FilterStringChanged(ByVal NewFilterString As String)"
-        },
-        {
-          "signature": "Friend Property Get SqlTool() As ACLibSqlTools.ISqlConverter"
-        },
-        {
-          "signature": "Friend Property Set SqlTool(ByVal NewRef As ACLibSqlTools.ConditionStringBuilder)"
-        },
-        {
-          "signature": "Property Get FilterControls() As FilterControlCollection"
-        },
-        {
-          "signature": "Function CreateFilterString() As String"
-        },
-        {
-          "signature": "Property Get AutoFilterOn() As Boolean"
-        },
-        {
-          "signature": "Property Let AutoFilterOn(ByVal NewValue As Boolean)"
-        },
-        {
-          "signature": "Sub UseFilter()"
-        },
-        {
-          "signature": "Sub RemoveFilter()"
         }
       ]
     },

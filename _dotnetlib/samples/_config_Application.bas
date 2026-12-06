@@ -20,8 +20,8 @@ Attribute VB_Name = "_config_Application"
 '  <use>base/modErrorHandler.bas</use>
 '  <use>_dotnetlib/integration/DotNetLibsSetup.bas</use>
 '  <use>_dotnetlib/integration/DotNetLibRepair.frm</use>
-'  <use>data/SqlTools_DotNetLib.bas</use>
-'  <use>_examples/data/SqlTools_DotNetLib_Examples.bas</use>
+'  <use>_dotnetlib/data/SqlTools_DotNetLib.bas</use>
+'  <use>_dotnetlib/examples/data/SqlTools_DotNetLib_Examples.bas</use>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '

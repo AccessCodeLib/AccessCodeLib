@@ -59,6 +59,11 @@ FilterString = .ToString(SQL_Or)          ' or combine with Or
   dialect configured.
 - Parameters of `.Add` are the same as `SqlTools.BuildCriteria` (see [sql-criteria.md](sql-criteria.md)).
 - Field names and the SQL text of sub-selects are inserted as they are: never build them from user input.
+- `SQL_SplitValueToArray` splits user input: text at `;` (Or) by default, without And separator. Set the separators
+  on the SqlTools instance, as string or array: `.TextSplitOrSeparators = Array(";", ",")`,
+  `.TextSplitAndSeparators = " + "` (only with spaces, so "C++" stays one value), `""` disables a split.
+  Numbers and dates split at `;`/`or` (Or) and `+`/`and` (And); with `,` as text Or separator also at `,`
+  (decimal point then `.`). Values built in code are passed as array instead.
 
 ## See also
 

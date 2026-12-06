@@ -13,6 +13,8 @@ Attribute VB_Exposed = False
 '
 ' Helper class for passing on events
 '
+' DEPRECATED - the ACLib DotNetLib is not maintained since 2015; use form/filter/FilterControlEventBridge.cls instead.
+'
 ' Author:
 '     Josef Poetzl
 '
@@ -23,10 +25,10 @@ Attribute VB_Exposed = False
 
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>form/filter/FilterControlEventBridge_DotNetLib.cls</file>
+'  <file>_dotnetlib/form/filter/FilterControlEventBridge_DotNetLib.cls</file>
 '  <license>_codelib/license.bas</license>
-'  <use>form/filter/FilterControl_DotNetLib.cls</use>
-'  <description>Internal event helper for the .NET (ACLib DotNetLib) filter controls</description>
+'  <use>_dotnetlib/form/filter/FilterControl_DotNetLib.cls</use>
+'  <description>Deprecated (not maintained since 2015): Internal event helper for the .NET (ACLib DotNetLib) filter controls</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '

@@ -4,25 +4,21 @@
 
 | | Count |
 |---|---|
-| Modules in catalog | 120 |
-| with `<description>` tag | 120 |
+| Modules in catalog | 115 |
+| with `<description>` tag | 115 |
 | header summary only | 0 |
 | no description | 0 |
-| Public members with description | 474 of 1604 |
-| Header issues | 1 |
+| Public members with description | 477 of 1564 |
+| Header issues | 0 |
 
 ## Header issues
 
-- `_examples/data/FilterStringBuilderNet_Examples.bas`: example not linked by an <example> tag of a library module
+None.
 
 ## Variants (same object name)
 
 Cannot be imported together; the description names the use case of each file.
 
-- `FilterControl`: `form/filter/FilterControl.cls`, `form/filter/FilterControl_DotNetLib.cls`
-- `FilterControlCollection`: `form/filter/FilterControlCollection.cls`, `form/filter/FilterControlCollection_DotNetLib.cls`
-- `FilterControlEventBridge`: `form/filter/FilterControlEventBridge.cls`, `form/filter/FilterControlEventBridge_DotNetLib.cls`
-- `FilterControlManager`: `form/filter/FilterControlManager.cls`, `form/filter/FilterControlManager_DotNetLib.cls`
 - `StringTools`: `text/StringTools.bas`, `text/StringTools.cls`
 
 ## Modules without `<description>` tag
@@ -74,20 +70,15 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `data/DbConnectionManager.cls`: 3 of 8 - BeforeInitDbConnection, DbConnectionInitialized, SetUserData
 - `data/FilterStringBuilder.cls`: 2 of 15 - DefaultConcatOperator, SqlTool
 - `data/odbc/OdbcHandler.cls`: 5 of 35 - Dispose, HooksEnabled, CurrentDb, CurrentDbBE, ConnectionString
-- `data/SqlTools.cls`: 9 of 25 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, ConvertToNumeric, GetRelationalOperatorString
-- `data/SqlTools_DotNetLib.bas`: 1 of 1 - SqlTools
+- `data/SqlTools.cls`: 11 of 29 - SqlRelationalOperators, SqlFieldDataType, SqlLogicalOperator, SqlDialect, SqlWildCardString, SqlDateFormat, SqlBooleanTrueString, TextSplitOrSeparators, TextSplitAndSeparators, ConvertToNumeric, GetRelationalOperatorString
 - `datetime/DateTime2.cls`: 42 of 42 - NewValue, Value, Add, AddYear, AddQuarter, AddMonth, AddDayOfYear, AddDay, AddWeek, AddHour, AddMinute, AddSecond, GetYear, GetQuarter, GetMonth, GetMonthName, GetMonthNameShort, GetDayOfYear, GetDay, GetDayOfWeek, GetWeekDayName, GetWeekDayNameShort, GetWeekOfYear, GetHour, GetMinute, GetSecond, ToString, ToDate, FirstDayOfYear, FirstDayOfMonth, FirstDayOfQuarter, FirstDayOfWeek, LastDayOfYear, LastDayOfMonth, LastDayOfQuarter, LastDayOfWeek, TrimTime, GetTime, TrimDate, GetDate, Now
 - `file/FileTools.bas`: 2 of 24 - CreateDirectoryIfMissing, BuildFullFileName
 - `file/LibFiles.cls`: 13 of 15 - CSIDL_FOLDER, GetAssemblyDebugFolder, DefaultLibPath, AssemblyDebugFolder, LibPath, SetLibPathAsCurrentDir, CheckFiles, ImportFilesToTable, ImportFileToTable, ExportFile, CreateAppFileTable, GetSpecFolder
 - `form/data/AuditTrail.cls`: 1 of 1 - FormObj
 - `form/filter/FilterControl.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
-- `form/filter/FilterControl_DotNetLib.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
 - `form/filter/FilterControlCollection.cls`: 19 of 19 - FilterValuesChanged, FilterValueRequest, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria, ConfigSqlStatement
-- `form/filter/FilterControlCollection_DotNetLib.cls`: 13 of 13 - FilterValuesChanged, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, Clear, CriteriaString
 - `form/filter/FilterControlEventBridge.cls`: 4 of 4 - FilterValuesChanged, FilterValueRequest, RaiseFilterValueChanged, RaiseFilterValueRequest
-- `form/filter/FilterControlEventBridge_DotNetLib.cls`: 2 of 2 - FilterValuesChanged, RaiseFilterValueChanged
-- `form/filter/FilterControlManager.cls`: 14 of 14 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
-- `form/filter/FilterControlManager_DotNetLib.cls`: 9 of 9 - FilterStringChanged, SqlTool, FilterControls, CreateFilterString, AutoFilterOn, UseFilter, RemoveFilter
+- `form/filter/FilterControlManager.cls`: 14 of 15 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
 - `form/filter/FilterControlTagConverter.cls`: 1 of 1 - AddFilterControls
 - `form/FilterFormHandler.cls`: 26 of 59 - FF_FieldType, FF_FilterMode, Self, Dispose, DisableStartUpFilter, FilterControlManager, FilterControls, AddFilter, NoDirectFiltering, AdditionialFilter, OrderParams, SetFilter, Filters, DeleteFilters, ClearFilters, GetFormFilter, UseFilter, ApplyFilter, ListForm, ShiftMode
 - `form/FormHandler.cls`: 6 of 34 - InstanceTabNameMode, Dispose, EditMode, ToggleEditMode, ChangeEditMode

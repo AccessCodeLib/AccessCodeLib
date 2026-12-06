@@ -13,6 +13,8 @@ Attribute VB_Exposed = False
 '
 ' Collection of form controls for building filters
 '
+' DEPRECATED - the ACLib DotNetLib is not maintained since 2015; use form/filter/FilterControlCollection.cls instead.
+'
 ' Author:
 '     Josef Poetzl
 '
@@ -23,11 +25,11 @@ Attribute VB_Exposed = False
 
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>form/filter/FilterControlCollection_DotNetLib.cls</file>
+'  <file>_dotnetlib/form/filter/FilterControlCollection_DotNetLib.cls</file>
 '  <license>_codelib/license.bas</license>
-'  <use>form/filter/FilterControl_DotNetLib.cls</use>
-'  <use>form/filter/FilterControlEventBridge_DotNetLib.cls</use>
-'  <description>FilterControlCollection variant using the .NET SqlTools (ACLib DotNetLib)</description>
+'  <use>_dotnetlib/form/filter/FilterControl_DotNetLib.cls</use>
+'  <use>_dotnetlib/form/filter/FilterControlEventBridge_DotNetLib.cls</use>
+'  <description>Deprecated (not maintained since 2015): FilterControlCollection variant using the .NET SqlTools (ACLib DotNetLib)</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '

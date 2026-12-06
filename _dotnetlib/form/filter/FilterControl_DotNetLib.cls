@@ -13,6 +13,8 @@ Attribute VB_Exposed = False
 '
 ' Form control with filter settings
 '
+' DEPRECATED - the ACLib DotNetLib is not maintained since 2015; use form/filter/FilterControl.cls instead.
+'
 ' Author:
 '     Josef Poetzl
 '
@@ -23,10 +25,10 @@ Attribute VB_Exposed = False
 
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>form/filter/FilterControl_DotNetLib.cls</file>
+'  <file>_dotnetlib/form/filter/FilterControl_DotNetLib.cls</file>
 '  <license>_codelib/license.bas</license>
-'  <use>form/filter/FilterControlEventBridge_DotNetLib.cls</use>
-'  <description>FilterControl variant using the .NET SqlTools (ACLib DotNetLib); alternative to FilterControl.cls</description>
+'  <use>_dotnetlib/form/filter/FilterControlEventBridge_DotNetLib.cls</use>
+'  <description>Deprecated (not maintained since 2015): FilterControl variant using the .NET SqlTools (ACLib DotNetLib); alternative to FilterControl.cls</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '

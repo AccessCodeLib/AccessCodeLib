@@ -100,7 +100,7 @@ End Sub
 'AccUnit:Row(67586, "a", Null, Null, "F = 'a*'", "F = 'a%'").Name("Equal + SQL_Add_WildCardSuffix + SQL_UseLikeBehavior")
 'AccUnit:Row(65538, "a?", Null, Null, "F = 'a?'", "F = 'a_'").Name("Equal + SQL_UseLikeBehavior + ?")
 'AccUnit:Row(256+8192, "Mue* ; Mc*", Null, Null, "F Like 'Mue*' Or F Like 'Mc*'", "F Like 'Mue%' Or F Like 'Mc%'").Name("Like+SplitValueToArray")
-'AccUnit:Row(256+2048+4096+8192, "urgent + phone", Null, Null, "F Like '*urgent*' And F Like '*phone*'", "F Like '%urgent%' And F Like '%phone%'").Name("Like+WildCardSuffix+Prefix+SplitValueToArray And")
+'AccUnit:Row(256+2048+4096+8192, "urgent + phone", Null, Null, "F Like '*urgent + phone*'", "F Like '%urgent + phone%'").Name("Like+WildCardSuffix+Prefix+SplitValueToArray, + does not split text by default")
 Public Sub BuildCriteria_TextFilter( _
                            ByVal RelationalOperator As SqlRelationalOperators, _
                            ByVal FilterValue As Variant, ByVal FilterValue2 As Variant, ByVal IgnoreValue As Variant, _
@@ -303,17 +303,39 @@ Public Sub BuildCriteria_InAndSplitValueToArray( _
    Dim Actual As String
 
    Actual = DaoTools.BuildCriteria("F", SQL_Text, SQL_In + SQL_SplitValueToArray, FilterValue, , Null)
-   
+
+   Assert.That "" & Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+'AccUnit:Row(2, 1024+8192, "1;2;3", Null, "F In (1,2,3)").Name("Numeric")
+'AccUnit:Row(3, 1+1024+8192, "a;b", Null, "F Not In ('a','b')").Name("Not In")
+'AccUnit:Row(3, 1024+8192, "a;b", "b", "F In ('a')").Name("IgnoreValue")
+'AccUnit:Row(3, 1024+8192, "a;b", Null, "F In ('a','b')").Name("Or list only")
+'AccUnit:Row(3, 1024+8192, "a+b", Null, "F In ('a+b')").Name("+ does not split text by default")
+'AccUnit:Row(3, 1024+8192, "a+b;c", Null, "F In ('a+b','c')").Name("only ; splits text by default")
+'AccUnit:Row(2, 1024+8192, "1+2;3", Null, "F In (1) And F In (2) Or F In (3)").Name("Mixed + and ; numeric")
+Public Sub BuildCriteria_InAndSplitValueToArrayOrList_InCriteria( _
+                           ByVal FieldDataType As SqlFieldDataType, _
+                           ByVal RelationalOperator As SqlRelationalOperators, _
+                           ByVal FilterValue As Variant, ByVal IgnoreValue As Variant, _
+                           ByVal Expected As String)
+
+   Dim Actual As String
+
+   Actual = DaoTools.BuildCriteria("F", FieldDataType, RelationalOperator, FilterValue, , IgnoreValue)
+
    Assert.That "" & Actual, Iz.EqualTo(Expected)
 
 End Sub
 
 'AccUnit:Row("*a and *b AND *c", "F Like '*a and *b AND *c*'").Name("and is an ordinary word in text")
-'AccUnit:Row("*a + *b + *c", "F Like '*a*' And F Like '*b*' And F Like '*c*'")
+'AccUnit:Row("*a + *b + *c", "F Like '*a + *b + *c*'").Name("+ does not split text by default")
 'AccUnit:Row("a or b or c", "F Like 'a or b or c*'").Name("or is an ordinary word in text")
 'AccUnit:Row("a ;b; c", "F Like 'a*' Or F Like 'b*' Or F Like 'c*'")
 'AccUnit:Row(" a ; b ", "F Like 'a*' Or F Like 'b*'").Name("spaces around a split value")
-'AccUnit:Row(" a + b ", "F Like 'a*' And F Like 'b*'").Name("spaces around a split value with +")
+'AccUnit:Row(" a + b ", "F Like ' a + b *'").Name("+ does not split text by default, value keeps its spaces")
+'AccUnit:Row("a+b;c", "F Like 'a+b*' Or F Like 'c*'").Name("only ; splits text by default")
 'AccUnit:Row("  a", "F Like '  a*'").Name("value without separator keeps its spaces")
 'AccUnit:Row("a", "F Like 'a*'")
 'AccUnit:Row(Null, "")
@@ -367,7 +389,138 @@ Public Sub BuildCriteria_NotDirectCriteria( _
    Dim Actual As String
 
    Actual = SqlTools.BuildCriteria("F", SQL_Numeric, SQL_Not + SQL_AllowSqlDirect, FilterValue)
-   
+
    Assert.That "" & Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+'AccUnit:Row(",", "+", "a, b", "F = 'a' Or F = 'b'").Name(", instead of ;")
+'AccUnit:Row(",", "+", "a;b", "F = 'a;b'").Name("; does not split when , is set")
+'AccUnit:Row({";", ","}, "+", "a, b; c", "F = 'a' Or F = 'b' Or F = 'c'").Name("several Or separators")
+'AccUnit:Row(";", " + ", "C++", "F = 'C++'").Name("+ with spaces keeps C++")
+'AccUnit:Row(";", " + ", "C++ + Java", "F = 'C++' And F = 'Java'").Name("+ with spaces splits")
+'AccUnit:Row({";", ","}, {"+", "&"}, "a & b, c", "F = 'a' And F = 'b' Or F = 'c'").Name("several Or and And separators")
+'AccUnit:Row(" or ", "", "a or b", "F = 'a' Or F = 'b'").Name("word as separator")
+'AccUnit:Row("", "", "a;b+c", "F = 'a;b+c'").Name("split disabled")
+'AccUnit:Row(Null, Null, "a;b+c", "F = 'a;b+c'").Name("split disabled with Null")
+'AccUnit:Row("", " + ", "a;b + c", "F = 'a;b' And F = 'c'").Name("Or split disabled, And split active")
+'AccUnit:Row(Null, " + ", "a;b + c", "F = 'a;b' And F = 'c'").Name("Or split disabled with Null")
+Public Sub BuildCriteria_TextSplitSeparators( _
+                           ByVal OrSeparators As Variant, ByVal AndSeparators As Variant, _
+                           ByVal FilterValue As Variant, _
+                           ByVal Expected As String)
+
+   Dim Tools As SqlTools
+   Dim Actual As String
+
+   Set Tools = DaoTools
+   Tools.TextSplitOrSeparators = OrSeparators
+   Tools.TextSplitAndSeparators = AndSeparators
+
+   Actual = Tools.BuildCriteria("F", SQL_Text, SQL_Equal + SQL_SplitValueToArray, FilterValue)
+
+   Assert.That "" & Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+'AccUnit:Row(2, "|", "", "1;2", "F = 1 Or F = 2").Name("numeric ignores text separators")
+'AccUnit:Row(2, "|", "", ">=2 and <=3", "F >= 2 And F <= 3").Name("numeric keeps and with And split off for text")
+'AccUnit:Row(2, ";", "+", "1,5", "F = 1.5").Name("decimal comma without , separator")
+'AccUnit:Row(2, ",", "+", "1.5, 2; 3", "F = 1.5 Or F = 2 Or F = 3").Name(", also splits numbers")
+'AccUnit:Row(2, {";", ", "}, "+", "1.5,2", "F = 1.5 Or F = 2").Name(", with spaces also splits numbers")
+'AccUnit:Row(4, ",", "+", "01.12.2023, 10.12.2023", "F = #2023-12-01# Or F = #2023-12-10#").Name(", also splits dates")
+'AccUnit:Row(4, "|", "", "01.12.2023;10.12.2023", "F = #2023-12-01# Or F = #2023-12-10#").Name("date ignores text separators")
+Public Sub BuildCriteria_NonTextSplitWithTextSeparators( _
+                           ByVal FieldDataType As SqlFieldDataType, _
+                           ByVal OrSeparators As Variant, ByVal AndSeparators As Variant, _
+                           ByVal FilterValue As Variant, _
+                           ByVal Expected As String)
+
+   Dim Tools As SqlTools
+   Dim Actual As String
+
+   Set Tools = DaoTools
+   Tools.TextSplitOrSeparators = OrSeparators
+   Tools.TextSplitAndSeparators = AndSeparators
+
+   Actual = Tools.BuildCriteria("F", FieldDataType, SQL_Equal + SQL_SplitValueToArray, FilterValue)
+
+   Assert.That "" & Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+Public Sub TextSplitSeparators_NotSet_ReturnDefaults()
+
+   Dim Tools As SqlTools
+
+   Set Tools = New SqlTools
+
+   Assert.That Join(Tools.TextSplitOrSeparators, "|"), Iz.EqualTo(";")
+   Assert.That Join(Tools.TextSplitAndSeparators, "|"), Iz.EqualTo(vbNullString)
+
+End Sub
+
+Public Sub Clone_TextSplitSeparators_AreCopied()
+
+   Dim Source As SqlTools
+   Dim Actual As SqlTools
+
+   Set Source = New SqlTools
+   Source.TextSplitOrSeparators = Array(";", ",")
+   Source.TextSplitAndSeparators = ""
+
+   Set Actual = Source.Clone
+
+   Assert.That Join(Actual.TextSplitOrSeparators, "|"), Iz.EqualTo(";|,")
+   Assert.That UBound(Actual.TextSplitAndSeparators), Iz.EqualTo(-1)
+
+End Sub
+
+'AccUnit:Row("Clone", ",", "").Name("Clone copies")
+'AccUnit:Row("DAO", ",", "").Name("DAO copies")
+'AccUnit:Row("TSql", ",", "").Name("TSql copies")
+'AccUnit:Row("FromDialect DAO", ",", "").Name("FromDialect copies")
+'AccUnit:Row("NewInstance", ";", "").Name("NewInstance uses defaults")
+Public Sub CreateInstance_SourceWithOtherSeparators_ExpectedSeparators( _
+                           ByVal FactoryName As String, _
+                           ByVal ExpectedOrSeparators As String, ByVal ExpectedAndSeparators As String)
+
+   Dim Source As SqlTools
+   Dim Actual As SqlTools
+
+   Set Source = New SqlTools
+   Source.TextSplitOrSeparators = ","
+   Source.TextSplitAndSeparators = ""
+
+   Select Case FactoryName
+      Case "Clone"
+         Set Actual = Source.Clone
+      Case "DAO"
+         Set Actual = Source.DAO
+      Case "TSql"
+         Set Actual = Source.TSql
+      Case "FromDialect DAO"
+         Set Actual = Source.FromDialect(SQL_DAO)
+      Case "NewInstance"
+         Set Actual = Source.NewInstance("\#yyyy-mm-dd\#", "True", "*")
+   End Select
+
+   Assert.That Join(Actual.TextSplitOrSeparators, "|"), Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(ExpectedOrSeparators)
+   Assert.That Join(Actual.TextSplitAndSeparators, "|"), Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(ExpectedAndSeparators)
+
+End Sub
+
+' -2147221502 = vbObjectError + 2 (SqlToolsErrorNumbers.ERRNR_INVALIDSPLITSEPARATOR)
+'AccUnit:Row(Array(";", "")).Name("empty element")
+'AccUnit:Row(Array(";", 1)).Name("element is no string")
+'AccUnit:Row(1).Name("value is no string")
+Public Sub TextSplitOrSeparators_InvalidSeparator_ThrowError(ByVal Separators As Variant)
+
+   Dim Tools As SqlTools
+
+   Set Tools = New SqlTools
+
+   Assert.Throws -2147221502
+   Tools.TextSplitOrSeparators = Separators
 
 End Sub

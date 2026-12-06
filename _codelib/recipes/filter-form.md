@@ -21,8 +21,6 @@ string as often as needed: form or subform filter, several lists each with its o
   `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. for complex criteria that are put together
   at runtime with `Select Case` or `If`.
 
-Input checks, messages and several lists work in both variants (see a and b); they are no reason for variant B.
-
 The ACLib FilterFormWizard add-in generates the code of both variants for a form; the code below follows its
 structure.
 
@@ -31,6 +29,9 @@ Design: the filter logic stays in the form and is still testable. A test opens t
 No own class for the filter values is needed for that.
 
 ## Usage
+
+The examples deliberately contain no error handling, so that the relevant code stays readable; add the error
+handling of your project (e.g. in the event procedures).
 
 ### a. Basic pattern
 
@@ -92,31 +93,6 @@ Private Sub ApplyFilter(ByVal NewFilterString As String)
    Me.cmdApplyFilter.FontBold = False
 End Sub
 
-' Check input where it is entered: Cancel keeps the old value, so the filter is not changed (also with AutoFilterOn).
-' The check stays in the form; no own class is needed to test it (see h).
-Private Sub txtMemberSinceFrom_BeforeUpdate(Cancel As Integer)
-   Dim CheckMessage As String
-   Cancel = Not CheckMemberSinceRange(CheckMessage)
-   If Cancel Then MsgBox CheckMessage, vbExclamation
-End Sub
-
-Private Sub txtMemberSinceTo_BeforeUpdate(Cancel As Integer)
-   Dim CheckMessage As String
-   Cancel = Not CheckMemberSinceRange(CheckMessage)
-   If Cancel Then MsgBox CheckMessage, vbExclamation
-End Sub
-
-' Friend: readable from tests (no dialog)
-Friend Function CheckMemberSinceRange(ByRef CheckMessage As String) As Boolean
-   If Not IsNull(Me.txtMemberSinceFrom.Value) And Not IsNull(Me.txtMemberSinceTo.Value) Then
-      If Me.txtMemberSinceFrom.Value > Me.txtMemberSinceTo.Value Then
-         CheckMessage = "Member since: 'from' must not be after 'to'."
-         Exit Function
-      End If
-   End If
-   CheckMemberSinceRange = True
-End Function
-
 Private Sub RemoveFilter()
 '  FilterControlManager.RemoveFilter "1=0"  ' 1=0: show no records
    FilterControlManager.RemoveFilter        ' clears the filter controls, shows all records
@@ -141,8 +117,6 @@ Variant B - the form builds the string itself when it needs it:
 Private Sub RefreshFilter()
    ApplyFilter GetFilterString()
 End Sub
-
-' input checks: BeforeUpdate of the controls as in variant A
 
 Private Sub ApplyFilter(ByVal NewFilterString As String)   ' as in variant A
    With Me
@@ -249,9 +223,12 @@ With `SQL_Add_WildCardSuffix` a number includes following digits: a fee up to `2
 
 ### d. Several values in one control
 
-`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And; spaces around the parts of a split value do not
+`SQL_SplitValueToArray` splits the input: `a;b` = Or; spaces around the parts of a split value do not
 matter. A value without separator is used as entered (spaces included), as without `SQL_SplitValueToArray`.
-For numbers and dates the words `or`/`and` split as well; in text they are ordinary words.
+Text has no And separator by default (a `+` is often part of a text, e.g. "C++"): set the separators that suit
+the users on the SqlTools instance, e.g. `.TextSplitAndSeparators = " + "`; `.TextSplitOrSeparators` changes the
+Or separators (string or array). Numbers and dates split at `;`/`or` (Or) and `+`/`and` (And); with `,` as text
+Or separator also at `,` (decimal point then `.`).
 
 ```vba
 .Add "LastName", SQL_Text, SQL_Like + SQL_SplitValueToArray, Me.txtLastName
@@ -259,7 +236,7 @@ For numbers and dates the words `or`/`and` split as well; in text they are ordin
 .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_SplitValueToArray, Me.txtLastName
 '   Mül ; Mc         => (LastName Like 'Mül*' Or LastName Like 'Mc*')
 .Add "Notes", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_Add_WildCardPrefix + SQL_SplitValueToArray, Me.txtNotes
-'   coach + youth    => (Notes Like '*coach*' And Notes Like '*youth*')
+'   coach + youth    => (Notes Like '*coach*' And Notes Like '*youth*'), with .TextSplitAndSeparators = " + "
 .Add "CountryCode", SQL_Text, SQL_In + SQL_SplitValueToArray, Me.txtCountries
 '   AT; DE; CH       => (CountryCode In ('AT','DE','CH'))
 ```
@@ -327,11 +304,8 @@ End Sub                                          ' variant B: RemoveFilterValues
 
 An AccUnit test class opens the form hidden, sets the controls and reads the filter string directly: variant A via
 the `Friend` property `FilterControlManager` (`CreateFilterString`), variant B via the `Friend` function
-`GetFilterString`. Messages (e.g. invalid input, an error of the data layer) are shown only by the event handlers such
-as `txtMemberSinceTo_BeforeUpdate` or `cmdApplyFilter_Click`, not by the code that checks the input or builds and
-applies the filter string, so the tests run without dialogs. Input checks are tested the same way
-(`CheckMemberSinceRange`): forms are testable, logic needs no own class only to be tested.
-Values set by code (see g) raise no BeforeUpdate: the code that sets them is responsible for valid values.
+`GetFilterString`. Messages (e.g. an error of the data layer) are shown only by the event handlers such as
+`cmdApplyFilter_Click`, not by the code that builds or applies the filter string, so the tests run without dialogs.
 
 Open and close the form through Access: `DoCmd.Close` unloads it as in use (`Form_Unload` releases the manager),
 `acHidden` avoids flicker. A form opened with `New Form_<Name>` and only set to `Nothing` can stay loaded; with
@@ -372,15 +346,6 @@ Public Sub ShowLongTermMembers_5Years_SetsFormFilter()
    Assert.That m_Form.Filter, Iz.EqualTo(Expected)
 End Sub
 
-Public Sub CheckMemberSinceRange_FromAfterTo_ReturnsFalseWithMessage()
-   Dim CheckMessage As String
-   m_Form.txtMemberSinceFrom.Value = #12/31/2023#
-   m_Form.txtMemberSinceTo.Value = #1/1/2020#
-
-   Assert.That m_Form.CheckMemberSinceRange(CheckMessage), Iz.EqualTo(False)
-   Assert.That Len(CheckMessage) > 0, Iz.EqualTo(True)
-End Sub
-
 Public Sub FilterString_EmptyControls_ReturnsEmptyString()
    ' Iz.EqualTo distinguishes vbNullString and "": compare both as equal
    Assert.That m_Form.FilterControlManager.CreateFilterString, _
@@ -403,7 +368,6 @@ Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form
 - `.Add` has an optional `IgnoreValue` (e.g. `0` for an "all" entry of a combo box). `.AddGroup(SQL_Or)` returns a
   nested collection for Or groups; `.AddMultiControlCriteria` combines several check boxes (value in `Tag`).
 - Field names and the SQL text of sub-selects are inserted as they are: never build them from user input.
-- Variants with the same object names exist for the ACLib DotNetLib (`*_DotNetLib.cls`); import only one variant.
 
 ## See also
 
