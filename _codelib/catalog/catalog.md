@@ -4,7 +4,7 @@
 > Details (dependencies, used-by, references, tests, public members): `catalog.json`.
 > Task-oriented guides: `../recipes/`. Import with the ACLib Import Wizard (path = repository path below).
 
-Modules: 120 | Packages: 1
+Modules: 115 | Packages: 1
 
 Legend: `uses` = direct dependencies (object names), `[P]` = predeclared class (usable without `New`),
 `same object name as` = variant, cannot be imported together (see description for the use case).
@@ -118,7 +118,6 @@ Task-oriented guides: modules to import, usage code, notes.
 - `data/modDbConnection.bas` (module) - Global access to DbConnectionManager (DbCon) and helper procedures for the current backend connection | uses: DbConnectionManager
 - `data/SqlTools.bas` (module) - Obsolete placeholder (SqlTools_obsolete), replaced by data/SqlTools.cls | uses: SqlTools
 - `data/SqlTools.cls` (class) [P] - Converts values to SQL literals (text, number, date, boolean) for DAO or T-SQL and builds criteria safely
-- `data/SqlTools_DotNetLib.bas` (module) - Factory for the .NET version of SqlTools (ACLib DotNetLib) | uses: DotNetLibRepair
 
 ## data/ado
 
@@ -163,14 +162,10 @@ Task-oriented guides: modules to import, usage code, notes.
 
 ## form/filter
 
-- `form/filter/FilterControl.cls` (class) - Helper class for FilterControlManager: binds a form control (optionally a second one for ranges) to a data field, type and operator | uses: SqlTools, FilterControlEventBridge | same object name as: `form/filter/FilterControl_DotNetLib.cls`
-- `form/filter/FilterControl_DotNetLib.cls` (class) - FilterControl variant using the .NET SqlTools (ACLib DotNetLib); alternative to FilterControl.cls | uses: FilterControlEventBridge | same object name as: `form/filter/FilterControl.cls`
-- `form/filter/FilterControlCollection.cls` (class) - Collection of FilterControls that combines their values into one criteria string (groups, multi-control, sub-selects) | uses: FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools | same object name as: `form/filter/FilterControlCollection_DotNetLib.cls`
-- `form/filter/FilterControlCollection_DotNetLib.cls` (class) - FilterControlCollection variant using the .NET SqlTools (ACLib DotNetLib) | uses: FilterControl, FilterControlEventBridge | same object name as: `form/filter/FilterControlCollection.cls`
-- `form/filter/FilterControlEventBridge.cls` (class) - Internal helper that forwards value-change events from the FilterControls to the collection | uses: FilterControl | same object name as: `form/filter/FilterControlEventBridge_DotNetLib.cls`
-- `form/filter/FilterControlEventBridge_DotNetLib.cls` (class) - Internal event helper for the .NET (ACLib DotNetLib) filter controls | uses: FilterControl | same object name as: `form/filter/FilterControlEventBridge.cls`
-- `form/filter/FilterControlManager.cls` (class) - Builds a form filter from filter controls (e.g. in the form header) and applies or removes it, optionally on every change | uses: FilterControlCollection, FilterStringBuilder | same object name as: `form/filter/FilterControlManager_DotNetLib.cls`
-- `form/filter/FilterControlManager_DotNetLib.cls` (class) - FilterControlManager variant using the .NET SqlTools (ACLib DotNetLib) | uses: DotNetLibsSetup, FilterControlCollection | same object name as: `form/filter/FilterControlManager.cls`
+- `form/filter/FilterControl.cls` (class) - Helper class for FilterControlManager: binds a form control (optionally a second one for ranges) to a data field, type and operator | uses: SqlTools, FilterControlEventBridge
+- `form/filter/FilterControlCollection.cls` (class) - Collection of FilterControls that combines their values into one criteria string (groups, multi-control, sub-selects) | uses: FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools
+- `form/filter/FilterControlEventBridge.cls` (class) - Internal helper that forwards value-change events from the FilterControls to the collection | uses: FilterControl
+- `form/filter/FilterControlManager.cls` (class) - Builds a form filter from filter controls (e.g. in the form header) and applies or removes it, optionally on every change | uses: FilterControlCollection, FilterStringBuilder
 - `form/filter/FilterControlTagConverter.cls` (class) - Creates FilterControls for all form controls named fctl*, configured by their Tag (field|type|operator) or the data source | uses: FilterControlCollection, SqlTools
 
 ## form/sort

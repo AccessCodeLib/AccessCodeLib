@@ -5,6 +5,8 @@ Attribute VB_Name = "SqlTools_DotNetLib"
 '
 ' Factory module for the DotNetLib version of SqlTools
 '
+' DEPRECATED - the ACLib DotNetLib is not maintained since 2015; use data/SqlTools.cls instead.
+'
 ' Author:
 '     Josef Poetzl
 '
@@ -15,12 +17,12 @@ Attribute VB_Name = "SqlTools_DotNetLib"
 
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>data/SqlTools_DotNetLib.bas</file>
+'  <file>_dotnetlib/data/SqlTools_DotNetLib.bas</file>
 '  <license>_codelib/license.bas</license>
 '  <use>_dotnetlib/integration/DotNetLibRepair.frm</use>
 '  <test>_test/data/SqlTools_DotNetLibTests.cls</test>
-'  <description>Factory for the .NET version of SqlTools (ACLib DotNetLib)</description>
-'  <example>_examples/data/SqlTools_DotNetLib_Examples.bas</example>
+'  <description>Deprecated (not maintained since 2015): Factory for the .NET version of SqlTools (ACLib DotNetLib)</description>
+'  <example>_dotnetlib/examples/data/SqlTools_DotNetLib_Examples.bas</example>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '

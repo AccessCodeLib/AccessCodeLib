@@ -13,6 +13,8 @@ Attribute VB_Exposed = False
 '
 ' Build filter string with form controls
 '
+' DEPRECATED - the ACLib DotNetLib is not maintained since 2015; use form/filter/FilterControlManager.cls instead.
+'
 ' Author:
 '     Josef Poetzl
 '
@@ -20,11 +22,11 @@ Attribute VB_Exposed = False
 
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>form/filter/FilterControlManager_DotNetLib.cls</file>
+'  <file>_dotnetlib/form/filter/FilterControlManager_DotNetLib.cls</file>
 '  <license>_codelib/license.bas</license>
 '  <use>_dotnetlib/integration/DotNetLibsSetup.bas</use>
-'  <use>form/filter/FilterControlCollection_DotNetLib.cls</use>
-'  <description>FilterControlManager variant using the .NET SqlTools (ACLib DotNetLib)</description>
+'  <use>_dotnetlib/form/filter/FilterControlCollection_DotNetLib.cls</use>
+'  <description>Deprecated (not maintained since 2015): FilterControlManager variant using the .NET SqlTools (ACLib DotNetLib)</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
