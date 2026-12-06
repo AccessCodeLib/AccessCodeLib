@@ -5785,6 +5785,10 @@
           "signature": "Property Let AutoFilterOn(ByVal NewValue As Boolean)"
         },
         {
+          "signature": "Sub SetAutoFilterModeOn(ByVal NewValue As Boolean, Optional ByVal CallUseAutoFilterMode As Boolean = True)",
+          "summary": "Switch the auto filter mode on or off"
+        },
+        {
           "signature": "Sub UseAutoFilterMode()"
         },
         {
