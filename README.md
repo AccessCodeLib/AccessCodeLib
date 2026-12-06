@@ -51,7 +51,7 @@ Example of a `<codelib>` block (`data/SqlTools.cls`):
 | `_codelib` | Catalog, recipes, license module, shared add-in code, configuration samples |
 | `_examples` | Usage examples (referenced via `<example>` tags) |
 | `_test` | AccUnit test classes (referenced via `<test>` tags) |
-| `_dotnetlib` | .NET libraries (SqlTools) and their VBA integration |
+| `_dotnetlib` | Deprecated, not maintained since 2015: .NET libraries (SqlTools), their VBA integration and the DotNetLib variants of SqlTools and the filter classes |
 | `_packages` | Packages, e.g. the Access add-in template |
 | `_tools` | Catalog generator, MZ-Tools settings |
 

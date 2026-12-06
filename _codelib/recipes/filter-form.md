@@ -368,7 +368,6 @@ Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form
 - `.Add` has an optional `IgnoreValue` (e.g. `0` for an "all" entry of a combo box). `.AddGroup(SQL_Or)` returns a
   nested collection for Or groups; `.AddMultiControlCriteria` combines several check boxes (value in `Tag`).
 - Field names and the SQL text of sub-selects are inserted as they are: never build them from user input.
-- Variants with the same object names exist for the ACLib DotNetLib (`*_DotNetLib.cls`); import only one variant.
 
 ## See also
 
