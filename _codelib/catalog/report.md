@@ -8,7 +8,7 @@
 | with `<description>` tag | 120 |
 | header summary only | 0 |
 | no description | 0 |
-| Public members with description | 474 of 1604 |
+| Public members with description | 475 of 1605 |
 | Header issues | 1 |
 
 ## Header issues
@@ -86,7 +86,7 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `form/filter/FilterControlCollection_DotNetLib.cls`: 13 of 13 - FilterValuesChanged, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, Clear, CriteriaString
 - `form/filter/FilterControlEventBridge.cls`: 4 of 4 - FilterValuesChanged, FilterValueRequest, RaiseFilterValueChanged, RaiseFilterValueRequest
 - `form/filter/FilterControlEventBridge_DotNetLib.cls`: 2 of 2 - FilterValuesChanged, RaiseFilterValueChanged
-- `form/filter/FilterControlManager.cls`: 14 of 14 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
+- `form/filter/FilterControlManager.cls`: 14 of 15 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
 - `form/filter/FilterControlManager_DotNetLib.cls`: 9 of 9 - FilterStringChanged, SqlTool, FilterControls, CreateFilterString, AutoFilterOn, UseFilter, RemoveFilter
 - `form/filter/FilterControlTagConverter.cls`: 1 of 1 - AddFilterControls
 - `form/FilterFormHandler.cls`: 26 of 59 - FF_FieldType, FF_FilterMode, Self, Dispose, DisableStartUpFilter, FilterControlManager, FilterControls, AddFilter, NoDirectFiltering, AdditionialFilter, OrderParams, SetFilter, Filters, DeleteFilters, ClearFilters, GetFormFilter, UseFilter, ApplyFilter, ListForm, ShiftMode

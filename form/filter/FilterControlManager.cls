@@ -102,9 +102,28 @@ Public Property Get AutoFilterOn() As Boolean
 End Property
 
 Public Property Let AutoFilterOn(ByVal NewValue As Boolean)
-   m_AutoFilterModeOn = NewValue
-   UseAutoFilterMode
+   SetAutoFilterModeOn NewValue, True
 End Property
+
+'---------------------------------------------------------------------------------------
+' Sub: SetAutoFilterModeOn
+'---------------------------------------------------------------------------------------
+'
+' Switch the auto filter mode on or off
+'
+' Parameters:
+'     NewValue                - True: apply the filter on every change of the filter values
+'     CallUseAutoFilterMode   - True (default): apply the filter at once if the mode is on;
+'                               False: only set the mode, e.g. while the form is being initialised
+'
+' Remarks:
+'     AutoFilterOn = NewValue is the same as SetAutoFilterModeOn NewValue, True
+'
+'---------------------------------------------------------------------------------------
+Public Sub SetAutoFilterModeOn(ByVal NewValue As Boolean, Optional ByVal CallUseAutoFilterMode As Boolean = True)
+   m_AutoFilterModeOn = NewValue
+   If CallUseAutoFilterMode Then UseAutoFilterMode
+End Sub
 
 Public Sub UseAutoFilterMode()
    If m_AutoFilterModeOn Then
