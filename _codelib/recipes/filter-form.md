@@ -223,9 +223,12 @@ With `SQL_Add_WildCardSuffix` a number includes following digits: a fee up to `2
 
 ### d. Several values in one control
 
-`SQL_SplitValueToArray` splits the input: `a;b` = Or, `a+b` = And; spaces around the parts of a split value do not
+`SQL_SplitValueToArray` splits the input: `a;b` = Or; spaces around the parts of a split value do not
 matter. A value without separator is used as entered (spaces included), as without `SQL_SplitValueToArray`.
-For numbers and dates the words `or`/`and` split as well; in text they are ordinary words.
+Text has no And separator by default (a `+` is often part of a text, e.g. "C++"): set the separators that suit
+the users on the SqlTools instance, e.g. `.TextSplitAndSeparators = " + "`; `.TextSplitOrSeparators` changes the
+Or separators (string or array). Numbers and dates split at `;`/`or` (Or) and `+`/`and` (And); with `,` as text
+Or separator also at `,` (decimal point then `.`).
 
 ```vba
 .Add "LastName", SQL_Text, SQL_Like + SQL_SplitValueToArray, Me.txtLastName
@@ -233,7 +236,7 @@ For numbers and dates the words `or`/`and` split as well; in text they are ordin
 .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_SplitValueToArray, Me.txtLastName
 '   Mül ; Mc         => (LastName Like 'Mül*' Or LastName Like 'Mc*')
 .Add "Notes", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix + SQL_Add_WildCardPrefix + SQL_SplitValueToArray, Me.txtNotes
-'   coach + youth    => (Notes Like '*coach*' And Notes Like '*youth*')
+'   coach + youth    => (Notes Like '*coach*' And Notes Like '*youth*'), with .TextSplitAndSeparators = " + "
 .Add "CountryCode", SQL_Text, SQL_In + SQL_SplitValueToArray, Me.txtCountries
 '   AT; DE; CH       => (CountryCode In ('AT','DE','CH'))
 ```
