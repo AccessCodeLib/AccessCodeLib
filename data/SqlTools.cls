@@ -42,6 +42,7 @@ Option Explicit
 
 Private Enum SqlToolsErrorNumbers
    ERRNR_NOCONFIG = vbObjectError + 1
+   ERRNR_INVALIDSPLITSEPARATOR = vbObjectError + 2
 End Enum
 
 ' Default values for method parameters
@@ -67,6 +68,18 @@ Private Type SqlFormatSettings
 End Type
 
 Private m_SqlFormat As SqlFormatSettings
+
+' Separators for SQL_SplitValueToArray
+Private Const TextDefaultSplitOrSeparator As String = ";"   ' text has no default And separator
+Private Const NonTextSplitOrSymbol As String = ";"          ' numeric, date, boolean
+Private Const NonTextSplitOrWord As String = " or "         ' numeric, date, boolean
+Private Const NonTextSplitAndSymbol As String = "+"         ' numeric, date, boolean
+Private Const NonTextSplitAndWord As String = " and "       ' numeric, date, boolean
+Private Const CommaSplitSeparator As String = ","           ' set for text => also splits numbers and dates
+Private Const SplitMarker As String = vbNullChar            ' joins all separators of one kind before Split
+
+Private m_TextSplitOrSeparators As Variant          ' Empty => TextDefaultSplitOrSeparator
+Private m_TextSplitAndSeparators As Variant         ' Empty => no And split for text
 
 Private Const ResultTextIfNull As String = "Null"
 
@@ -113,7 +126,8 @@ End Enum
 ' Function: FromDialect
 '---------------------------------------------------------------------------------------
 '
-' Create a new instance with basic settings of the selected dialect
+' Create a new instance with basic settings of the selected dialect.
+' The split separators of the current instance are copied.
 '
 ' Parameters:
 '
@@ -160,6 +174,7 @@ End Function
 '---------------------------------------------------------------------------------------
 '
 ' Create a new instance with basic settings of the current instance.
+' The split separators (<TextSplitOrSeparators>, <TextSplitAndSeparators>) are copied too.
 '
 ' Parameters:
 '
@@ -183,7 +198,12 @@ Public Function Clone(Optional ByVal NewSqlDateFormat As String = vbNullString, 
    If Len(NewSqlBooleanTrueString) = 0 Then NewSqlBooleanTrueString = Me.SqlBooleanTrueString
    If Len(NewSqlWildCardString) = 0 Then NewSqlWildCardString = Me.SqlWildCardString
 
-   Set Clone = NewInstance(NewSqlDateFormat, NewSqlBooleanTrueString, NewSqlWildCardString)
+   Dim NewInst As SqlTools
+
+   Set NewInst = NewInstance(NewSqlDateFormat, NewSqlBooleanTrueString, NewSqlWildCardString)
+   CopySplitSeparatorsTo NewInst
+
+   Set Clone = NewInst
 
 End Function
 
@@ -191,7 +211,7 @@ End Function
 ' Function: NewInstance
 '---------------------------------------------------------------------------------------
 '
-' Create a new instance
+' Create a new instance (split separators with default values)
 '
 ' Parameters:
 '     NewSqlDateFormat          - Output string format for date values
@@ -287,12 +307,20 @@ End Sub
 '---------------------------------------------------------------------------------------
 '
 ' SqlTools instance configured for DAO-SQL (Jet/ACE)
+' The split separators of the current instance are copied (they do not depend on the dialect).
 '
 '---------------------------------------------------------------------------------------
 Public Property Get DAO() As SqlTools
+
+   Dim NewInst As SqlTools
+
    With DaoSqlFormat
-      Set DAO = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+      Set NewInst = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
    End With
+   CopySplitSeparatorsTo NewInst
+
+   Set DAO = NewInst
+
 End Property
 
 Private Property Get DaoSqlFormat() As SqlFormatSettings
@@ -312,12 +340,20 @@ End Property
 '---------------------------------------------------------------------------------------
 '
 ' SqlTools instance configured for T-SQL
+' The split separators of the current instance are copied (they do not depend on the dialect).
 '
 '---------------------------------------------------------------------------------------
 Public Property Get TSql() As SqlTools
+
+   Dim NewInst As SqlTools
+
    With TSqlSqlFormat
-      Set TSql = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+      Set NewInst = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
    End With
+   CopySplitSeparatorsTo NewInst
+
+   Set TSql = NewInst
+
 End Property
 
 Private Property Get TSqlSqlFormat() As SqlFormatSettings
@@ -392,6 +428,84 @@ Public Property Let SqlBooleanTrueString(ByVal NewValue As String)
 End Property
 
 '##################################
+' Group: Split separators
+
+'---------------------------------------------------------------------------------------
+' Property: TextSplitOrSeparators
+'---------------------------------------------------------------------------------------
+'
+' Separators that split a text filter value into Or parts (SQL_SplitValueToArray)
+'
+' Remarks:
+'     Default: ";"
+'     Accepts one separator as string or several separators as array.
+'     Separators are used as they are (no trim): " ; " splits only where spaces surround the ;.
+'     An empty string, Null or an empty array disables the Or split for text values.
+'     Get returns an array.
+'     Numeric, date and boolean values always split at ";" and " or ". If "," (also with spaces, e.g. ", ")
+'     is one of the separators, numeric and date values split at "," too;
+'     decimal numbers are then entered with "." (e.g. "1.5, 2").
+'
+' Example:
+' (start code)
+' With SqlTools.Clone
+'    .TextSplitOrSeparators = Array(";", ",")
+'    Criteria = .BuildCriteria("F", SQL_Text, SQL_Equal + SQL_SplitValueToArray, "a, b; c")
+'    ' => F = 'a' Or F = 'b' Or F = 'c'
+' End With
+' (end)
+'
+'---------------------------------------------------------------------------------------
+Public Property Get TextSplitOrSeparators() As Variant
+   If IsEmpty(m_TextSplitOrSeparators) Then
+      TextSplitOrSeparators = Array(TextDefaultSplitOrSeparator)
+   Else
+      TextSplitOrSeparators = m_TextSplitOrSeparators
+   End If
+End Property
+
+Public Property Let TextSplitOrSeparators(ByVal NewValue As Variant)
+   m_TextSplitOrSeparators = ToSplitSeparatorArray(NewValue, "TextSplitOrSeparators")
+End Property
+
+'---------------------------------------------------------------------------------------
+' Property: TextSplitAndSeparators
+'---------------------------------------------------------------------------------------
+'
+' Separators that split a text filter value into And parts (SQL_SplitValueToArray)
+'
+' Remarks:
+'     Default: no separator, text values are not split into And parts
+'     (a "+" is often part of a text, e.g. "C++"); set separators that suit the users.
+'     Accepts one separator as string or several separators as array.
+'     Separators are used as they are (no trim): " + " splits "a + b", but not "C++".
+'     An empty string, Null or an empty array disables the And split for text values.
+'     Get returns an array.
+'     Numeric, date and boolean values always split at "+" and " and ".
+'
+' Example:
+' (start code)
+' With SqlTools.Clone
+'    .TextSplitAndSeparators = " + "
+'    Criteria = .BuildCriteria("F", SQL_Text, SQL_Equal + SQL_SplitValueToArray, "C++ + Java")
+'    ' => F = 'C++' And F = 'Java'
+' End With
+' (end)
+'
+'---------------------------------------------------------------------------------------
+Public Property Get TextSplitAndSeparators() As Variant
+   If IsEmpty(m_TextSplitAndSeparators) Then
+      TextSplitAndSeparators = Array()
+   Else
+      TextSplitAndSeparators = m_TextSplitAndSeparators
+   End If
+End Property
+
+Public Property Let TextSplitAndSeparators(ByVal NewValue As Variant)
+   m_TextSplitAndSeparators = ToSplitSeparatorArray(NewValue, "TextSplitAndSeparators")
+End Property
+
+'##################################
 ' Group: BuildCriteria
 
 '---------------------------------------------------------------------------------------
@@ -418,6 +532,9 @@ End Property
 '     Escaped characters ([*], [?], [#], [[]) are treated as literals.
 '     Other dialects: the filter value is expected in DAO syntax and converted for Like
 '     (* -> SqlWildCardString, ? -> _, # -> [0-9], [!...] -> [^...]); % and _ stay wildcards.
+'     SQL_SplitValueToArray splits a text value at <TextSplitOrSeparators> (default ";", Or) and
+'     <TextSplitAndSeparators> (default none, And). Numeric, date and boolean values split at ";", "+",
+'     " or " and " and "; see <TextSplitOrSeparators> for ",".
 '
 '---------------------------------------------------------------------------------------
 Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
@@ -908,6 +1025,108 @@ Private Function SplitAndTrimParts(ByVal ValueToSplit As String, ByVal Separator
 
 End Function
 
+' All separators are replaced by one marker first, so that each of them splits.
+Private Function SplitBySeparators(ByVal ValueToSplit As String, ByVal Separators As Variant) As String()
+
+   Dim Separator As Variant
+
+   For Each Separator In Separators
+      ValueToSplit = Replace(ValueToSplit, Separator, SplitMarker, , , vbTextCompare)
+   Next
+
+   SplitBySeparators = SplitAndTrimParts(ValueToSplit, SplitMarker)
+
+End Function
+
+Private Function ContainsSplitSeparator(ByVal Value As Variant, ByVal Separators As Variant) As Boolean
+
+   Dim Separator As Variant
+
+   For Each Separator In Separators
+      If InStr(1, Value, Separator, vbTextCompare) > 0 Then
+         ContainsSplitSeparator = True
+         Exit Function
+      End If
+   Next
+
+End Function
+
+Private Function GetSplitOrSeparators(ByVal FieldDataType As SqlFieldDataType) As Variant
+
+   Select Case FieldDataType
+      Case SqlFieldDataType.SQL_Text
+         GetSplitOrSeparators = Me.TextSplitOrSeparators
+      Case SqlFieldDataType.SQL_Numeric, SqlFieldDataType.SQL_Date
+         ' Whoever enters "," as text separator does not write decimal commas.
+         If ContainsCommaSeparator(Me.TextSplitOrSeparators) Then
+            GetSplitOrSeparators = Array(NonTextSplitOrSymbol, NonTextSplitOrWord, CommaSplitSeparator)
+         Else
+            GetSplitOrSeparators = Array(NonTextSplitOrSymbol, NonTextSplitOrWord)
+         End If
+      Case Else
+         GetSplitOrSeparators = Array(NonTextSplitOrSymbol, NonTextSplitOrWord)
+   End Select
+
+End Function
+
+Private Function GetSplitAndSeparators(ByVal FieldDataType As SqlFieldDataType) As Variant
+
+   If FieldDataType = SQL_Text Then
+      GetSplitAndSeparators = Me.TextSplitAndSeparators
+   Else
+      GetSplitAndSeparators = Array(NonTextSplitAndSymbol, NonTextSplitAndWord)
+   End If
+
+End Function
+
+Private Function ContainsCommaSeparator(ByVal Separators As Variant) As Boolean
+
+   Dim Separator As Variant
+
+   For Each Separator In Separators
+      If Trim$(Separator) = CommaSplitSeparator Then
+         ContainsCommaSeparator = True
+         Exit Function
+      End If
+   Next
+
+End Function
+
+Private Sub CopySplitSeparatorsTo(ByVal Target As SqlTools)
+   Target.TextSplitOrSeparators = Me.TextSplitOrSeparators
+   Target.TextSplitAndSeparators = Me.TextSplitAndSeparators
+End Sub
+
+Private Function ToSplitSeparatorArray(ByVal Separators As Variant, ByVal PropertyName As String) As Variant
+
+   Dim Separator As Variant
+
+   If IsNull(Separators) Then
+      ToSplitSeparatorArray = Array()
+   ElseIf IsArray(Separators) Then
+      For Each Separator In Separators
+         CheckSplitSeparator Separator, PropertyName
+      Next
+      ToSplitSeparatorArray = Separators
+   ElseIf VarType(Separators) = vbString And Len(Separators) = 0 Then
+      ToSplitSeparatorArray = Array()
+   Else
+      CheckSplitSeparator Separators, PropertyName
+      ToSplitSeparatorArray = Array(Separators)
+   End If
+
+End Function
+
+Private Sub CheckSplitSeparator(ByVal Separator As Variant, ByVal PropertyName As String)
+
+   If VarType(Separator) <> vbString Then
+      Err.Raise SqlToolsErrorNumbers.ERRNR_INVALIDSPLITSEPARATOR, "SqlTools." & PropertyName, "separator must be a string"
+   ElseIf Len(Separator) = 0 Then
+      Err.Raise SqlToolsErrorNumbers.ERRNR_INVALIDSPLITSEPARATOR, "SqlTools." & PropertyName, "separator must not be empty"
+   End If
+
+End Sub
+
 Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelationalOperators) As String
 
    Dim OperatorString As String
@@ -1187,32 +1406,26 @@ Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal F
 
    Dim ValueSplitted As Boolean
    Dim CriteriaConcatString As String
+   Dim OrSeparators As Variant
+   Dim AndSeparators As Variant
 
    If (RelationalOperator And SQL_SplitValueToArray) = SQL_SplitValueToArray Then
 
       RelationalOperator = RelationalOperator Xor SQL_SplitValueToArray
 
-      ' In text values "and"/"or" are ordinary words, so only ; and + split there.
-      If FieldDataType <> SQL_Text Then
-         If InStr(1, FilterValue, SqlOrConcatString, vbTextCompare) > 0 Then
-            FilterValue = Replace(FilterValue, SqlOrConcatString, ";")
-         End If
+      OrSeparators = GetSplitOrSeparators(FieldDataType)
+      AndSeparators = GetSplitAndSeparators(FieldDataType)
 
-         If InStr(1, FilterValue, SqlAndConcatString, vbTextCompare) > 0 Then
-            FilterValue = Replace(FilterValue, SqlAndConcatString, "+")
-         End If
-      End If
-
-      If InStr(1, FilterValue, ";") > 0 Then
-         If InStr(1, FilterValue, "+") > 0 Then
+      If ContainsSplitSeparator(FilterValue, OrSeparators) Then
+         If ContainsSplitSeparator(FilterValue, AndSeparators) Then
             RelationalOperator = RelationalOperator Or SQL_SplitValueToArray
          End If
          CriteriaConcatString = SqlOrConcatString
-         FilterValue = SplitAndTrimParts(FilterValue, ";")
+         FilterValue = SplitBySeparators(FilterValue, OrSeparators)
          ValueSplitted = True
-      ElseIf InStr(1, FilterValue, "+") > 0 Then
+      ElseIf ContainsSplitSeparator(FilterValue, AndSeparators) Then
          CriteriaConcatString = SqlAndConcatString
-         FilterValue = SplitAndTrimParts(FilterValue, "+")
+         FilterValue = SplitBySeparators(FilterValue, AndSeparators)
          ValueSplitted = True
       End If
    End If
