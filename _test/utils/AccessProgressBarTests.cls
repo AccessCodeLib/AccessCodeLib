@@ -48,7 +48,7 @@ Public Sub AccessProgressBar___Init_And_PerformStep___AutoStart_And_DefaultClear
         AccessProgressBar.PerformStep
     Next y
     
-    Assert.That AccessProgressBar.IsInitialized, Iz.False
+    Assert.IsFalse AccessProgressBar.IsInitialized
     
 End Sub
 
@@ -77,21 +77,21 @@ Public Sub AccessProgressBar_Set_Properties_Not_Using_Init()
     AccessProgressBar.ValueMax = 10
     AccessProgressBar.Text = "...working..."
     
-    Assert.That AccessProgressBar.IsInitialized, Iz.False
+    Assert.IsFalse AccessProgressBar.IsInitialized
     
     AccessProgressBar.Start
     
-    Assert.That AccessProgressBar.IsInitialized, Iz.True
+    Assert.IsTrue AccessProgressBar.IsInitialized
     
     Dim y As Long
     For y = AccessProgressBar.Step To AccessProgressBar.ValueMax Step AccessProgressBar.Step
         Assert.That AccessProgressBar.PerformStep(False), Iz.EqualTo(y)
     Next y
     
-    Assert.That AccessProgressBar.IsInitialized, Iz.True
+    Assert.IsTrue AccessProgressBar.IsInitialized
     
     AccessProgressBar.Clear
     
-    Assert.That AccessProgressBar.IsInitialized, Iz.False
+    Assert.IsFalse AccessProgressBar.IsInitialized
     
 End Sub

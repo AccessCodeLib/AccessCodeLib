@@ -53,7 +53,7 @@ Public Sub IsUnicode_UnicodeString_UNICODE_MASK()
     Dim t2 As String
         t2 = "test"
     
-    Assert.That UnicodeTools.IsUnicode(t2, UNICODE_MASK), Iz.False
+    Assert.IsFalse UnicodeTools.IsUnicode(t2, UNICODE_MASK)
 End Sub
 
 Public Sub IsUnicode_UnicodeString_NOT_ASCII_MASK()
@@ -61,10 +61,10 @@ Public Sub IsUnicode_UnicodeString_NOT_ASCII_MASK()
     Dim t1 As String
         t1 = StrConv("test", vbUnicode)
         
-    Assert.That UnicodeTools.IsUnicode(t1, NOT_ASCII_MASK), Iz.True
+    Assert.IsTrue UnicodeTools.IsUnicode(t1, NOT_ASCII_MASK)
     
     Dim t2 As String
         t2 = "test"
     
-    Assert.That UnicodeTools.IsUnicode(t2, NOT_ASCII_MASK), Iz.True
+    Assert.IsTrue UnicodeTools.IsUnicode(t2, NOT_ASCII_MASK)
 End Sub
