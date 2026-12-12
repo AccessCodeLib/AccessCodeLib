@@ -3,9 +3,9 @@
 Keywords: filter controls, filter fields, filter bar, dynamic filter, filter criteria, WHERE clause from form fields,
 apply filter, reset filter, auto filter, several lists, subforms, record source, list box, like with wildcards,
 filter string builder, search form, filter form, unbound filter controls, form header filter, continuous form,
-subform filter, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
+subform filter, trigger only control, refilter without condition, reference date, base condition, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
 Filterkriterien aus Formularfeldern, Suchformular, Filterformular, ungebundene Steuerelemente, Formularkopf,
-Endlosformular, Unterformular filtern
+Endlosformular, Unterformular filtern, Stichtag, Grundbedingung, neu filtern ohne Filterbedingung
 
 The filter controls of a form produce one filter string; what happens with it is decided by the form. Use the finished
 string as often as needed: form or subform filter, several lists each with its own base condition, `RecordSource`,
@@ -358,6 +358,32 @@ Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form
 (variant B), `_test/form/filter/FilterControlManagerTests.cls` and
 `_test/form/filter/FilterControlCollectionTests.cls` with `_test/form/filter/FilterControlTestForm.frm`.
 
+### i. Control that only triggers refiltering
+
+A control that adds no condition itself but changes the result, e.g. a reference date or a base condition that the
+form puts into its own criteria: register it with `.AddTriggerOnly`. A change raises the same events as a filter
+control (`FilterValuesChanged`, with `AutoFilterOn` also `FilterStringChanged`), so it needs no own AfterUpdate code.
+`RemoveFilter` keeps its value; pass `RemoveValueOnRemoveFilter:=True` to clear it like a filter control.
+
+```vba
+Private Sub InitFilterControls()
+   With FilterControlManager.FilterControls
+      .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtLastName
+      .AddTriggerOnly Me.txtReferenceDate             ' no condition, only triggers refiltering
+   End With
+End Sub
+
+Private Sub ApplyFilter(ByVal NewFilterString As String)
+   ApplyListFilter Me.sfrMembers.Form, GetReferenceDateCriteria(), NewFilterString   ' ApplyListFilter: see b
+   Me.cmdApplyFilter.FontBold = False
+End Sub
+
+Private Function GetReferenceDateCriteria() As String
+   GetReferenceDateCriteria = "MemberSince <= " & _
+         SqlTools.DateToSqlText(Nz(Me.txtReferenceDate.Value, Date), "\#yyyy-mm-dd\#")
+End Function
+```
+
 ## Notes
 
 - Empty filter controls create no condition; with all controls empty the filter string is `""`.
@@ -366,7 +392,8 @@ Tested patterns: `_test/form/filter/FilterFormPatternTests.cls` with `_test/form
 - Invalid input (e.g. an unclosed `[` in a Like pattern) is reported by the data layer when the filter is applied:
   handle the error where the form applies the filter and show it; SqlTools does not check patterns beforehand.
 - `.Add` has an optional `IgnoreValue` (e.g. `0` for an "all" entry of a combo box). `.AddGroup(SQL_Or)` returns a
-  nested collection for Or groups; `.AddMultiControlCriteria` combines several check boxes (value in `Tag`).
+  nested collection for Or groups; `.AddMultiControlCriteria` combines several check boxes (value in `Tag`);
+  `.AddTriggerOnly` registers a control that only triggers refiltering (see i).
 - Field names and the SQL text of sub-selects are inserted as they are: never build them from user input.
 
 ## See also

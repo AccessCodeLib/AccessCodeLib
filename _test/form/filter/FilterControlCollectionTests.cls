@@ -89,6 +89,75 @@ Public Sub Add_SetFilterControlValue_CheckSql(ByVal DataFieldName As String, ByV
 End Sub
 
 
+Public Sub AddTriggerOnly_WithFilterControl_CriteriaStringHasOnlyFilterCondition()
+
+   Dim Actual As String
+   Const Expected As String = "(T = 'abc')"
+
+   TestForm.fctlTextFld.Value = "abc"
+   TestForm.fctlDateFldMin.Value = "16.05.2024"
+
+   With FilterCtrCol
+      .Add "T", SQL_Text, SQL_Equal, TestForm.fctlTextFld
+      .AddTriggerOnly TestForm.fctlDateFldMin
+   End With
+
+   Actual = FilterCtrCol.CriteriaString(TestSqlTools)
+   Assert.That Actual, Iz.EqualTo(Expected)
+
+End Sub
+
+
+Public Sub AddTriggerOnly_OnlyTriggerWithValue_CriteriaStringIsEmpty()
+
+   Dim Actual As String
+
+   TestForm.fctlDateFldMin.Value = "16.05.2024"
+
+   FilterCtrCol.AddTriggerOnly TestForm.fctlDateFldMin
+
+   Actual = FilterCtrCol.CriteriaString(TestSqlTools)
+   Assert.That Actual, Iz.StringCompare(StringCompareMode_vbNullStringEqualEmptyString).EqualTo(vbNullString)
+
+End Sub
+
+
+Public Sub RemoveFilterValues_TriggerOnlyDefault_KeepsValue()
+
+   TestForm.fctlDateFldMin.Value = DateSerial(2024, 5, 16)
+
+   FilterCtrCol.AddTriggerOnly TestForm.fctlDateFldMin
+   FilterCtrCol.RemoveFilterValues False
+
+   Assert.That TestForm.fctlDateFldMin.Value, Iz.EqualTo(DateSerial(2024, 5, 16))
+
+End Sub
+
+
+Public Sub RemoveFilterValues_TriggerOnlyRemoveValueOnRemoveFilter_ClearsValue()
+
+   TestForm.fctlDateFldMin.Value = DateSerial(2024, 5, 16)
+
+   FilterCtrCol.AddTriggerOnly TestForm.fctlDateFldMin, RemoveValueOnRemoveFilter:=True
+   FilterCtrCol.RemoveFilterValues False
+
+   Assert.That IsNull(TestForm.fctlDateFldMin.Value), Iz.EqualTo(True)
+
+End Sub
+
+
+Public Sub RemoveFilterValues_DisableRemoveFilterValue_KeepsValue()
+
+   TestForm.fctlTextFld.Value = "abc"
+
+   FilterCtrCol.Add("T", SQL_Text, SQL_Equal, TestForm.fctlTextFld).DisableRemoveFilterValue = True
+   FilterCtrCol.RemoveFilterValues False
+
+   Assert.That TestForm.fctlTextFld.Value, Iz.EqualTo("abc")
+
+End Sub
+
+
 Public Sub AddGroup_OrGroup_CheckSql()
    
    Dim Actual As String

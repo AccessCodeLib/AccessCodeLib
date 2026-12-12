@@ -68,7 +68,7 @@ Public Sub PdfCreatorInstance_Correct_Type()
     If TypeOf test Is LibPdfCreatorInstance Then _
         b = True
     
-    Assert.That b, Iz.True
+    Assert.IsTrue b
         test.cClose
     Set test = Nothing
 
