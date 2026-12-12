@@ -86,14 +86,14 @@ Public Sub ConvertReportToPDF_Generate_PDF()
     Dim Result As Boolean
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString)
     
-    Assert.That FileTools.FileExists(file), Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
 
-    Assert.That Result, Iz.True
+    Assert.IsTrue Result
        
 End Sub
 
@@ -106,14 +106,14 @@ Public Sub ConvertReportToPDF_Generate_PDF_Metadata()
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString, _
                                                         True, "AccUnit", "A Title", "A Subject")
     
-    Assert.That FileTools.FileExists(file), Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
 
-    Assert.That Result, Iz.True
+    Assert.IsTrue Result
        
 End Sub
 
@@ -126,14 +126,14 @@ Public Sub ConvertReportToPDF_Generate_PDF_WithMaxSecurity()
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString, _
                               True, , , , True, "AccLibPassword", , , , True, , , False, False)
     
-    Assert.That FileTools.FileExists(file), Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
 
-    Assert.That Result, Iz.True
+    Assert.IsTrue Result
        
 End Sub
 
@@ -145,14 +145,14 @@ Public Sub ConvertReportToPDF_Generate_PNG()
     Dim Result As Boolean
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString)
     
-    Assert.That FileTools.FileExists(file), Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
         
-    Assert.That Result, Iz.True
+    Assert.IsTrue Result
        
 End Sub
 
@@ -164,14 +164,14 @@ Public Sub ConvertReportToPDF_Generate_TIF()
     Dim Result As Boolean
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString)
     
-    Assert.That FileTools.FileExists(file), Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
     
-    Assert.That Result, Iz.True
+    Assert.IsTrue Result
        
 End Sub
 
@@ -183,19 +183,19 @@ Public Sub ConvertReportToPDF_Generate_PDF_OverrideOutputFilefExists()
     Dim Result As Boolean
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString)
     
-    Assert.That FileTools.FileExists(file), Iz.True
-    Assert.That Result, Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
+    Assert.IsTrue Result
     
     'File created, File exists, now override the File:
     
         Result = LibPdfCreatorTools.ConvertReportToPDF("TestReport", file, False, vbNullString)
     
-    Assert.That FileTools.FileExists(file), Iz.True
-    Assert.That Result, Iz.True
+    Assert.IsTrue FileTools.FileExists(file)
+    Assert.IsTrue Result
     
 #If DeleteTestFiles Then
     Kill file
-    Assert.That FileTools.FileExists(file), Iz.False
+    Assert.IsFalse FileTools.FileExists(file)
 #End If
     
     

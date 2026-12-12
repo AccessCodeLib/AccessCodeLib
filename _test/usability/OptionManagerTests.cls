@@ -173,7 +173,7 @@ Public Sub UpdateEnum_InsertKey_CheckKeyInEnumCode()
     RemoveTestApp TestApp
     
     ' Assert
-   Assert.That EnumFound, Iz.True
+   Assert.IsTrue EnumFound
    
 End Sub
 
