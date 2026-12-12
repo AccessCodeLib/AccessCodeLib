@@ -8,7 +8,7 @@
 | with `<description>` tag | 115 |
 | header summary only | 0 |
 | no description | 0 |
-| Public members with description | 477 of 1564 |
+| Public members with description | 478 of 1565 |
 | Header issues | 0 |
 
 ## Header issues
@@ -76,7 +76,7 @@ Members without a NaturalDocs comment block (`' Function: name` ...) directly ab
 - `file/LibFiles.cls`: 13 of 15 - CSIDL_FOLDER, GetAssemblyDebugFolder, DefaultLibPath, AssemblyDebugFolder, LibPath, SetLibPathAsCurrentDir, CheckFiles, ImportFilesToTable, ImportFileToTable, ExportFile, CreateAppFileTable, GetSpecFolder
 - `form/data/AuditTrail.cls`: 1 of 1 - FormObj
 - `form/filter/FilterControl.cls`: 20 of 20 - Dispose, EventBridge, Self, Control, Control2, SubControls, SetSubControls, DataField, DataType, RelationalOperator, IgnoreValue, CriteriaString, RemoveFilterValue
-- `form/filter/FilterControlCollection.cls`: 19 of 19 - FilterValuesChanged, FilterValueRequest, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria, ConfigSqlStatement
+- `form/filter/FilterControlCollection.cls`: 19 of 20 - FilterValuesChanged, FilterValueRequest, EventBridge, Self, Add, AddGroup, ItemConcatOperator, AddMultiControlCriteria, Items, RemoveFilterValues, RemoveControls, Clear, CriteriaString, AddSubSelectCriteria, WhereReplacementText, AddExistsCriteria, ConfigSqlStatement
 - `form/filter/FilterControlEventBridge.cls`: 4 of 4 - FilterValuesChanged, FilterValueRequest, RaiseFilterValueChanged, RaiseFilterValueRequest
 - `form/filter/FilterControlManager.cls`: 14 of 15 - FilterStringChanged, FilterValuesChanged, FilterValueRequest, SqlTool, ConfigSqlFormat, FilterControls, CreateFilterString, AutoFilterOn, UseAutoFilterMode, UseFilter, ApplyFilter, RemoveFilter
 - `form/filter/FilterControlTagConverter.cls`: 1 of 1 - AddFilterControls

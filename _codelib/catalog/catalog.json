@@ -5426,6 +5426,10 @@
           "signature": "Function Add(ByVal DataFieldName As String, ByVal DataType As SqlFieldDataType, ByVal RelationalOperator As SqlRelationalOperators, ByVal ControlRef As Control, Optional ByVal Control2Ref As Control = Nothing, Optional ByVal IgnoreValue As Variant = Null) As FilterControl"
         },
         {
+          "signature": "Function AddTriggerOnly(ByVal ControlRef As Control, Optional ByVal RemoveValueOnRemoveFilter As Boolean = False) As FilterControl",
+          "summary": "Adds a control that only raises FilterValuesChanged (and with AutoFilterOn of the FilterControlManager also FilterStringChanged) without adding a condition to the criteria string."
+        },
+        {
           "signature": "Function AddGroup(Optional ByVal ConcatOperator As SqlLogicalOperator = SqlLogicalOperator.SQL_Or) As FilterControlCollection"
         },
         {
@@ -8393,6 +8397,10 @@
         "form header filter",
         "continuous form",
         "subform filter",
+        "trigger only control",
+        "refilter without condition",
+        "reference date",
+        "base condition",
         "Filterfelder",
         "Filterleiste",
         "dynamischer Filter",
@@ -8403,7 +8411,10 @@
         "ungebundene Steuerelemente",
         "Formularkopf",
         "Endlosformular",
-        "Unterformular filtern"
+        "Unterformular filtern",
+        "Stichtag",
+        "Grundbedingung",
+        "neu filtern ohne Filterbedingung"
       ],
       "imports": [
         "form/filter/FilterControlManager.cls",
