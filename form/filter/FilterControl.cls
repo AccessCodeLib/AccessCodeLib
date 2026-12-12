@@ -375,6 +375,10 @@ End Sub
 
 Public Sub RemoveFilterValue(Optional ByVal RaiseFilterValueChangedEvent As Boolean = True)
 
+   If DisableRemoveFilterValue Then
+      Exit Sub
+   End If
+
    If Not (m_Control Is Nothing) Then
 
       Select Case m_Control.ControlType

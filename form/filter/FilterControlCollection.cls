@@ -99,6 +99,33 @@ Public Function Add(ByVal DataFieldName As String, ByVal DataType As SqlFieldDat
    
 End Function
 
+'---------------------------------------------------------------------------------------
+' Function: AddTriggerOnly
+'---------------------------------------------------------------------------------------
+'
+' Adds a control that only raises FilterValuesChanged (and with AutoFilterOn of the
+' FilterControlManager also FilterStringChanged) without adding a condition to the criteria string.
+'
+' Parameters:
+'     ControlRef                - Control that triggers refiltering, e.g. a reference date or a base condition
+'                                 that the form uses itself
+'     RemoveValueOnRemoveFilter - True: RemoveFilterValues clears the control like a filter control;
+'                                 False (default): the value is kept
+'
+' Returns:
+'     FilterControl
+'
+'---------------------------------------------------------------------------------------
+Public Function AddTriggerOnly(ByVal ControlRef As Control, _
+                      Optional ByVal RemoveValueOnRemoveFilter As Boolean = False) As FilterControl
+
+   With Add(vbNullString, SQL_Text, [_IgnoreAll], ControlRef)
+      .DisableRemoveFilterValue = Not RemoveValueOnRemoveFilter
+      Set AddTriggerOnly = .Self
+   End With
+
+End Function
+
 Public Function AddGroup(Optional ByVal ConcatOperator As SqlLogicalOperator = SqlLogicalOperator.SQL_Or) As FilterControlCollection
    
    With New FilterControlCollection
