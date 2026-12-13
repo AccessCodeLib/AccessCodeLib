@@ -34,6 +34,19 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
+'---------------------------------------------------------------------------------------
+' Enum: FilterControlError
+'---------------------------------------------------------------------------------------
+'
+' Error numbers raised by the filter classes
+'
+'     FilterControlError_CriteriaRequestCanceled - a FilterCriteriaRequest handler set Cancel = True
+'
+'---------------------------------------------------------------------------------------
+Public Enum FilterControlError
+   FilterControlError_CriteriaRequestCanceled = vbObjectError + 5001
+End Enum
+
 Private m_EventBridge As FilterControlEventBridge
 Attribute m_EventBridge.VB_VarHelpID = -1
 
@@ -41,6 +54,7 @@ Private m_DataField As String
 Private m_DataType As SqlFieldDataType
 Private m_RelationalOperator As SqlRelationalOperators
 Private m_IgnoreValue As Variant
+Private m_CriteriaRequestCode As String
 
 Private m_Control As Control
 Private WithEvents m_Textbox As TextBox
@@ -244,6 +258,26 @@ Public Property Let IgnoreValue(ByVal NewValue As Variant)
    m_IgnoreValue = NewValue
 End Property
 
+'---------------------------------------------------------------------------------------
+' Property: CriteriaRequestCode
+'---------------------------------------------------------------------------------------
+'
+' Code passed to the FilterCriteriaRequest event
+'
+' Remarks:
+'     If set, CriteriaString takes the criteria from the FilterCriteriaRequest event
+'     instead of building it from DataField, DataType and RelationalOperator.
+'     See FilterControlCollection.AddCriteriaRequest.
+'
+'---------------------------------------------------------------------------------------
+Public Property Get CriteriaRequestCode() As String
+   CriteriaRequestCode = m_CriteriaRequestCode
+End Property
+
+Public Property Let CriteriaRequestCode(ByVal NewValue As String)
+   m_CriteriaRequestCode = NewValue
+End Property
+
 Private Function GetCheckedIgnoreValue() As Variant
    If IsArray(m_IgnoreValue) Then
       GetCheckedIgnoreValue = m_IgnoreValue(LBound(m_IgnoreValue))
@@ -253,12 +287,33 @@ Private Function GetCheckedIgnoreValue() As Variant
 End Function
 
 Public Function CriteriaString(ByVal SqlToolsRef As SqlTools) As String
-   
+
+   If Len(m_CriteriaRequestCode) > 0 Then
+      CriteriaString = RequestCriteria(SqlToolsRef)
+      Exit Function
+   End If
+
    If m_SubFilterControls Is Nothing Then
       CriteriaString = SqlToolsRef.BuildCriteria(m_DataField, m_DataType, m_RelationalOperator, GetControlValue(Control), GetControlValue(Control2), IgnoreValue, False)
    Else
       CriteriaString = SqlToolsRef.BuildCriteria(m_DataField, m_DataType, m_RelationalOperator, GetSubControlsValues, , IgnoreValue, False)
    End If
+
+End Function
+
+Private Function RequestCriteria(ByVal SqlToolsRef As SqlTools) As String
+
+   Dim Criteria As String
+   Dim Cancel As Boolean
+
+   m_EventBridge.RaiseFilterCriteriaRequest m_CriteriaRequestCode, SqlToolsRef, Criteria, Cancel
+
+   If Cancel Then
+      Err.Raise FilterControlError_CriteriaRequestCanceled, "FilterControl.CriteriaString", _
+                "Filter criteria request '" & m_CriteriaRequestCode & "' was canceled"
+   End If
+
+   RequestCriteria = Criteria
 
 End Function
 
