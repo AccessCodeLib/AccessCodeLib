@@ -3,9 +3,13 @@
 Keywords: filter controls, filter fields, filter bar, dynamic filter, filter criteria, WHERE clause from form fields,
 apply filter, reset filter, auto filter, several lists, subforms, record source, list box, like with wildcards,
 filter string builder, search form, filter form, unbound filter controls, form header filter, continuous form,
-subform filter, trigger only control, refilter without condition, reference date, base condition, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
+subform filter, trigger only control, refilter without condition, reference date, base condition, criteria request,
+condition from form code, special case criteria, combo box list item or typed text, additional filter string,
+cancel filter, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
 Filterkriterien aus Formularfeldern, Suchformular, Filterformular, ungebundene Steuerelemente, Formularkopf,
-Endlosformular, Unterformular filtern, Stichtag, Grundbedingung, neu filtern ohne Filterbedingung
+Endlosformular, Unterformular filtern, Stichtag, Grundbedingung, neu filtern ohne Filterbedingung,
+Bedingung aus Formularcode, Sonderfall-Bedingung, Kombifeld Listeneintrag oder Freitext, zusätzlicher Filterstring,
+Filtern abbrechen
 
 The filter controls of a form produce one filter string; what happens with it is decided by the form. Use the finished
 string as often as needed: form or subform filter, several lists each with its own base condition, `RecordSource`,
@@ -14,12 +18,14 @@ string as often as needed: form or subform filter, several lists each with its o
 ## Import
 
 - `form/filter/FilterControlManager.cls` - variant A: register the controls; auto filter, apply, reset and change
-  events are built in. The normal case for a filter bar with auto filter, apply and reset buttons. Dependencies are
-  added by the import (FilterControlCollection, FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools,
-  StringCollection).
+  events are built in. The normal case for a filter bar with auto filter, apply and reset buttons. Single special
+  cases that one field, operator and value cannot express are supplied by the form with `.AddCriteriaRequest`
+  (see j). Dependencies are added by the import (FilterControlCollection, FilterControl, FilterControlEventBridge,
+  FilterStringBuilder, SqlTools, StringCollection).
 - `data/FilterStringBuilder.cls` - variant B: a function of the form module reads `Me.<control>` and returns
-  `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. for complex criteria that are put together
-  at runtime with `Select Case` or `If`.
+  `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. when most criteria are computed at runtime
+  (`Select Case`, `If`, conditions that depend on each other): one readable function instead of many criteria
+  requests.
 
 The ACLib FilterFormWizard add-in generates the code of both variants for a form; the code below follows its
 structure.
@@ -384,6 +390,74 @@ Private Function GetReferenceDateCriteria() As String
 End Function
 ```
 
+### j. Condition supplied by the form
+
+A special case that one data field, operator and value cannot express, e.g. a customer combo box: a list entry
+filters by `CustomerID`, typed text by a `CustomerName` pattern. Register it with `.AddCriteriaRequest` and return
+the condition in the event `FilterCriteriaRequest` of the manager. The condition keeps its place in the collection
+(also inside `.AddGroup` or `.AddSubSelectCriteria`), so `FilterStringChanged` delivers the complete filter.
+The controls passed to `.AddCriteriaRequest` trigger refiltering like filter controls and are cleared by
+`RemoveFilter`; without controls the condition is only requested when the filter string is built.
+
+Build the condition with `FilterControlManager.SqlTool` (the configured instance of the manager), so the form needs
+no SQL format of its own; do not change the settings of this instance. An empty string adds no condition.
+`Cancel = True` stops filtering: `ApplyFilter` and the auto filter mode end without `FilterStringChanged` (the lists
+stay unchanged), `CreateFilterString` raises `FilterControlError_CriteriaRequestCanceled`, `TryCreateFilterString`
+returns `False`. The manager shows no message; the event handler shows one if needed.
+
+```vba
+Private Const CustomerCriteriaCode As String = "Customer"
+
+Private Sub InitFilterControls()
+   With FilterControlManager.FilterControls
+      .Add "LastName", SQL_Text, SQL_Like + SQL_Add_WildCardSuffix, Me.txtLastName
+      .AddCriteriaRequest CustomerCriteriaCode, Me.cboCustomer
+   End With
+End Sub
+
+Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, _
+                                                        ByRef Criteria As String, ByRef Cancel As Boolean)
+On Error GoTo HandleErr
+
+   If Code = CustomerCriteriaCode Then
+      Criteria = GetCustomerCriteria(FilterControlManager.SqlTool)
+   End If
+
+ExitHere:
+   Exit Sub
+
+HandleErr:
+   Cancel = True                                             ' do not filter with an incomplete condition
+   Select Case HandleError(Err.Number, "m_FilterControlManager_FilterCriteriaRequest", Err.Description, aclibErrMsgBox)
+   Case ACLibErrorResumeMode.aclibErrResume
+      Resume
+   Case ACLibErrorResumeMode.aclibErrResumeNext
+      Resume Next
+   Case Else
+      Resume ExitHere
+   End Select
+End Sub
+
+Private Function GetCustomerCriteria(ByVal SqlTool As SqlTools) As String
+   With Me.cboCustomer
+      If IsNull(.Value) Then Exit Function                   ' no condition
+      If .ListIndex >= 0 Then                                ' list entry: column 0 = CustomerID
+         GetCustomerCriteria = SqlTool.BuildCriteria("CustomerID", SQL_Numeric, SQL_Equal, .Column(0))
+      Else                                                   ' typed text, e.g. "Mül*; Mc*"
+         GetCustomerCriteria = SqlTool.BuildCriteria("CustomerName", SQL_Text, _
+                                                     SQL_Like + SQL_SplitValueToArray, .Value)
+      End If
+   End With
+End Function
+```
+
+With several handlers of the event (e.g. a list subform that listens to the manager itself) each one sees the
+values set before: set `Criteria` only if it is still empty and do not reset `Cancel`.
+
+The event handler is the top level for its errors: an error in it does not reach the caller of `ApplyFilter` or
+`CreateFilterString` (VBA does not pass it back through `RaiseEvent`). Handle and show it in the handler and set
+`Cancel = True`, as in the example above.
+
 ## Notes
 
 - Empty filter controls create no condition; with all controls empty the filter string is `""`.
@@ -393,7 +467,8 @@ End Function
   handle the error where the form applies the filter and show it; SqlTools does not check patterns beforehand.
 - `.Add` has an optional `IgnoreValue` (e.g. `0` for an "all" entry of a combo box). `.AddGroup(SQL_Or)` returns a
   nested collection for Or groups; `.AddMultiControlCriteria` combines several check boxes (value in `Tag`);
-  `.AddTriggerOnly` registers a control that only triggers refiltering (see i).
+  `.AddTriggerOnly` registers a control that only triggers refiltering (see i); `.AddCriteriaRequest` takes a
+  condition from the form (see j).
 - Field names and the SQL text of sub-selects are inserted as they are: never build them from user input.
 
 ## See also

@@ -5313,6 +5313,10 @@
       "executes": [],
       "publicMembers": [
         {
+          "signature": "Enum FilterControlError",
+          "summary": "Error numbers raised by the filter classes"
+        },
+        {
           "signature": "Friend Sub Dispose()"
         },
         {
@@ -5367,6 +5371,13 @@
           "signature": "Property Let IgnoreValue(ByVal NewValue As Variant)"
         },
         {
+          "signature": "Property Get CriteriaRequestCode() As String",
+          "summary": "Code passed to the FilterCriteriaRequest event"
+        },
+        {
+          "signature": "Property Let CriteriaRequestCode(ByVal NewValue As String)"
+        },
+        {
           "signature": "Function CriteriaString(ByVal SqlToolsRef As SqlTools) As String"
         },
         {
@@ -5414,6 +5425,9 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
+        },
+        {
           "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
         },
         {
@@ -5440,6 +5454,10 @@
         },
         {
           "signature": "Sub AddMultiControlCriteria( ByVal DataFieldName As String, ByVal DataType As SqlFieldDataType, ByVal RelationalOperator As SqlRelationalOperators, ByVal IgnoreValue As Variant, ParamArray Controls() As Variant)"
+        },
+        {
+          "signature": "Function AddCriteriaRequest(ByVal Code As String, ParamArray Controls() As Variant) As FilterControl",
+          "summary": "Adds a condition that the form supplies through the FilterCriteriaRequest event of the FilterControlManager, e.g. for special cases that one data field cannot express."
         },
         {
           "signature": "Property Get Items() As Collection"
@@ -5502,10 +5520,16 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
+        },
+        {
           "signature": "Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)"
         },
         {
           "signature": "Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
+        },
+        {
+          "signature": "Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
         }
       ]
     },
@@ -5549,6 +5573,10 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)",
+          "summary": "Let the form supply a condition added with FilterControlCollection.AddCriteriaRequest"
+        },
+        {
           "signature": "Friend Property Get SqlTool() As SqlTools"
         },
         {
@@ -5561,7 +5589,12 @@
           "signature": "Property Get FilterControls() As FilterControlCollection"
         },
         {
-          "signature": "Function CreateFilterString() As String"
+          "signature": "Function CreateFilterString() As String",
+          "summary": "Build the filter string from the filter controls"
+        },
+        {
+          "signature": "Function TryCreateFilterString(ByRef FilterString As String) As Boolean",
+          "summary": "Build the filter string from the filter controls without raising an error on Cancel"
         },
         {
           "signature": "Property Get AutoFilterOn() As Boolean"
@@ -8401,6 +8434,12 @@
         "refilter without condition",
         "reference date",
         "base condition",
+        "criteria request",
+        "condition from form code",
+        "special case criteria",
+        "combo box list item or typed text",
+        "additional filter string",
+        "cancel filter",
         "Filterfelder",
         "Filterleiste",
         "dynamischer Filter",
@@ -8414,7 +8453,12 @@
         "Unterformular filtern",
         "Stichtag",
         "Grundbedingung",
-        "neu filtern ohne Filterbedingung"
+        "neu filtern ohne Filterbedingung",
+        "Bedingung aus Formularcode",
+        "Sonderfall-Bedingung",
+        "Kombifeld Listeneintrag oder Freitext",
+        "zusätzlicher Filterstring",
+        "Filtern abbrechen"
       ],
       "imports": [
         "form/filter/FilterControlManager.cls",

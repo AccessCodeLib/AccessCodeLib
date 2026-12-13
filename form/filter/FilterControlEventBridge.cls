@@ -35,6 +35,8 @@ Option Explicit
 
 Public Event FilterValuesChanged(ByVal FilterControlRef As FilterControl)
 Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
+Public Event FilterCriteriaRequest(ByVal Code As String, _
+                                   ByRef Criteria As String, ByRef Cancel As Boolean)
 
 Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)
    RaiseEvent FilterValuesChanged(FilterControlRef)
@@ -42,4 +44,9 @@ End Sub
 
 Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
+End Sub
+
+Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, _
+                                      ByRef Criteria As String, ByRef Cancel As Boolean)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub
