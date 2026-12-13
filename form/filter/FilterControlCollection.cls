@@ -51,7 +51,7 @@ Private Const m_WhereReplacementText As String = "[WhereStatement]"
 
 Public Event FilterValuesChanged()
 Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
-Public Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Public Event FilterCriteriaRequest(ByVal Code As String, _
                                    ByRef Criteria As String, ByRef Cancel As Boolean)
 
 Private Sub Class_Initialize()
@@ -185,7 +185,7 @@ End Sub
 '     The condition keeps its place in the collection, so it also works inside AddGroup,
 '     AddSubSelectCriteria and AddExistsCriteria.
 '     The event handler returns the condition in Criteria (empty: no condition) and builds it
-'     with the passed SqlTool. Cancel = True stops filtering: ApplyFilter ends without raising
+'     with FilterControlManager.SqlTool. Cancel = True stops filtering: ApplyFilter ends without raising
 '     FilterStringChanged, CreateFilterString raises FilterControlError_CriteriaRequestCanceled.
 '
 '---------------------------------------------------------------------------------------
@@ -237,9 +237,9 @@ Private Sub m_EventBridge_FilterValueRequest(ByVal FilterValueCode As String, By
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
 End Sub
 
-Private Sub m_EventBridge_FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Private Sub m_EventBridge_FilterCriteriaRequest(ByVal Code As String, _
                                                 ByRef Criteria As String, ByRef Cancel As Boolean)
-   RaiseEvent FilterCriteriaRequest(Code, SqlTool, Criteria, Cancel)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub
 
 Private Sub m_EventBridge_FilterValuesChanged(ByVal FilterControlRef As FilterControl)

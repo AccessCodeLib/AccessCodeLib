@@ -26,7 +26,6 @@ Attribute VB_Exposed = False
 '  <file>form/filter/FilterControlEventBridge.cls</file>
 '  <license>_codelib/license.bas</license>
 '  <use>form/filter/FilterControl.cls</use>
-'  <use>data/SqlTools.cls</use>
 '  <description>Internal helper that forwards value-change events from the FilterControls to the collection</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
@@ -36,7 +35,7 @@ Option Explicit
 
 Public Event FilterValuesChanged(ByVal FilterControlRef As FilterControl)
 Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
-Public Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Public Event FilterCriteriaRequest(ByVal Code As String, _
                                    ByRef Criteria As String, ByRef Cancel As Boolean)
 
 Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)
@@ -47,7 +46,7 @@ Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef Filter
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
 End Sub
 
-Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, _
                                       ByRef Criteria As String, ByRef Cancel As Boolean)
-   RaiseEvent FilterCriteriaRequest(Code, SqlTool, Criteria, Cancel)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub

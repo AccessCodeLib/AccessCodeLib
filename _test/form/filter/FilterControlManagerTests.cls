@@ -46,7 +46,6 @@ Private Const CustomerCriteriaCode As String = "Customer"
 
 Private m_CriteriaRequestCount As Long
 Private m_LastCriteriaRequestCode As String
-Private m_LastCriteriaRequestSqlTool As SqlTools
 
 '--------------------------------------------------------------------
 ' Test Preparation / Cleanup
@@ -65,11 +64,9 @@ Public Sub Setup()
 
    m_CriteriaRequestCount = 0
    m_LastCriteriaRequestCode = vbNullString
-   Set m_LastCriteriaRequestSqlTool = Nothing
 End Sub
 
 Public Sub Teardown()
-   Set m_LastCriteriaRequestSqlTool = Nothing
    Set m_FilterControlManager = Nothing
    Set TestForm = Nothing
    DoCmd.Close acForm, TestFormName
@@ -87,11 +84,10 @@ Private Sub m_FilterControlManager_FilterValuesChanged()
    m_FilterValuesChangedCount = m_FilterValuesChangedCount + 1
 End Sub
 
-Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, _
                                                          ByRef Criteria As String, ByRef Cancel As Boolean)
    m_CriteriaRequestCount = m_CriteriaRequestCount + 1
    m_LastCriteriaRequestCode = Code
-   Set m_LastCriteriaRequestSqlTool = SqlTool
 
    Select Case Code
       Case FixedCriteriaCode
@@ -99,7 +95,7 @@ Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, B
       Case CancelCriteriaCode
          Cancel = True
       Case CustomerCriteriaCode
-         Criteria = CreateCustomerCriteria(SqlTool)
+         Criteria = CreateCustomerCriteria(m_FilterControlManager.SqlTool)
    End Select
 End Sub
 
@@ -204,14 +200,13 @@ Public Sub CreateFilterString_CriteriaRequestEmpty_AddsNoCondition()
 
 End Sub
 
-Public Sub CreateFilterString_CriteriaRequest_EventGetsCodeAndSqlToolOfManager()
+Public Sub CreateFilterString_CriteriaRequest_EventGetsCode()
 
    m_FilterControlManager.FilterControls.AddCriteriaRequest FixedCriteriaCode
 
    m_FilterControlManager.CreateFilterString
 
    Assert.That m_LastCriteriaRequestCode, Iz.EqualTo(FixedCriteriaCode)
-   Assert.IsTrue m_LastCriteriaRequestSqlTool Is m_FilterControlManager.SqlTool
 
 End Sub
 

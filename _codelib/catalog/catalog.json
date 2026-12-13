@@ -4706,7 +4706,6 @@
         "data/SqlTools.bas",
         "form/filter/FilterControl.cls",
         "form/filter/FilterControlCollection.cls",
-        "form/filter/FilterControlEventBridge.cls",
         "form/filter/FilterControlTagConverter.cls",
         "localization/L10nDict.cls"
       ],
@@ -5426,7 +5425,7 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
-          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, ByRef Criteria As String, ByRef Cancel As Boolean)"
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
         },
         {
           "signature": "Friend Property Get EventBridge() As FilterControlEventBridge"
@@ -5497,8 +5496,7 @@
       "descriptionSource": "tag",
       "predeclaredId": false,
       "uses": [
-        "form/filter/FilterControl.cls",
-        "data/SqlTools.cls"
+        "form/filter/FilterControl.cls"
       ],
       "usesTransitive": [
         "data/SqlTools.cls",
@@ -5522,7 +5520,7 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
-          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, ByRef Criteria As String, ByRef Cancel As Boolean)"
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
         },
         {
           "signature": "Friend Sub RaiseFilterValueChanged(ByVal FilterControlRef As FilterControl)"
@@ -5531,7 +5529,7 @@
           "signature": "Friend Sub RaiseFilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
-          "signature": "Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, ByRef Criteria As String, ByRef Cancel As Boolean)"
+          "signature": "Friend Sub RaiseFilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)"
         }
       ]
     },
@@ -5575,7 +5573,7 @@
           "signature": "Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)"
         },
         {
-          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, ByRef Criteria As String, ByRef Cancel As Boolean)",
+          "signature": "Event FilterCriteriaRequest(ByVal Code As String, ByRef Criteria As String, ByRef Cancel As Boolean)",
           "summary": "Let the form supply a condition added with FilterControlCollection.AddCriteriaRequest"
         },
         {

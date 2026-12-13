@@ -393,11 +393,11 @@ the condition in the event `FilterCriteriaRequest` of the manager. The condition
 The controls passed to `.AddCriteriaRequest` trigger refiltering like filter controls and are cleared by
 `RemoveFilter`; without controls the condition is only requested when the filter string is built.
 
-Build the condition with the passed `SqlTool` (the configured instance of the manager), so the form needs no SQL
-format of its own. An empty string adds no condition. `Cancel = True` stops filtering: `ApplyFilter` and the auto
-filter mode end without `FilterStringChanged` (the lists stay unchanged), `CreateFilterString` raises
-`FilterControlError_CriteriaRequestCanceled`, `TryCreateFilterString` returns `False`. The manager shows no message;
-the event handler shows one if needed.
+Build the condition with `FilterControlManager.SqlTool` (the configured instance of the manager), so the form needs
+no SQL format of its own; do not change the settings of this instance. An empty string adds no condition.
+`Cancel = True` stops filtering: `ApplyFilter` and the auto filter mode end without `FilterStringChanged` (the lists
+stay unchanged), `CreateFilterString` raises `FilterControlError_CriteriaRequestCanceled`, `TryCreateFilterString`
+returns `False`. The manager shows no message; the event handler shows one if needed.
 
 ```vba
 Private Const CustomerCriteriaCode As String = "Customer"
@@ -409,12 +409,12 @@ Private Sub InitFilterControls()
    End With
 End Sub
 
-Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Private Sub m_FilterControlManager_FilterCriteriaRequest(ByVal Code As String, _
                                                         ByRef Criteria As String, ByRef Cancel As Boolean)
 On Error GoTo HandleErr
 
    If Code = CustomerCriteriaCode Then
-      Criteria = GetCustomerCriteria(SqlTool)
+      Criteria = GetCustomerCriteria(FilterControlManager.SqlTool)
    End If
 
 ExitHere:

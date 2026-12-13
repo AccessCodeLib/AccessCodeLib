@@ -289,7 +289,7 @@ End Function
 Public Function CriteriaString(ByVal SqlToolsRef As SqlTools) As String
 
    If Len(m_CriteriaRequestCode) > 0 Then
-      CriteriaString = RequestCriteria(SqlToolsRef)
+      CriteriaString = RequestCriteria
       Exit Function
    End If
 
@@ -301,12 +301,12 @@ Public Function CriteriaString(ByVal SqlToolsRef As SqlTools) As String
 
 End Function
 
-Private Function RequestCriteria(ByVal SqlToolsRef As SqlTools) As String
+Private Function RequestCriteria() As String
 
    Dim Criteria As String
    Dim Cancel As Boolean
 
-   m_EventBridge.RaiseFilterCriteriaRequest m_CriteriaRequestCode, SqlToolsRef, Criteria, Cancel
+   m_EventBridge.RaiseFilterCriteriaRequest m_CriteriaRequestCode, Criteria, Cancel
 
    If Cancel Then
       Err.Raise FilterControlError_CriteriaRequestCanceled, "FilterControl.CriteriaString", _

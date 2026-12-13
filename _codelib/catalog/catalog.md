@@ -164,7 +164,7 @@ Task-oriented guides: modules to import, usage code, notes.
 
 - `form/filter/FilterControl.cls` (class) - Helper class for FilterControlManager: binds a form control (optionally a second one for ranges) to a data field, type and operator | uses: SqlTools, FilterControlEventBridge
 - `form/filter/FilterControlCollection.cls` (class) - Collection of FilterControls that combines their values into one criteria string (groups, multi-control, sub-selects) | uses: FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools
-- `form/filter/FilterControlEventBridge.cls` (class) - Internal helper that forwards value-change events from the FilterControls to the collection | uses: FilterControl, SqlTools
+- `form/filter/FilterControlEventBridge.cls` (class) - Internal helper that forwards value-change events from the FilterControls to the collection | uses: FilterControl
 - `form/filter/FilterControlManager.cls` (class) - Builds a form filter from filter controls (e.g. in the form header) and applies or removes it, optionally on every change | uses: FilterControlCollection, FilterStringBuilder
 - `form/filter/FilterControlTagConverter.cls` (class) - Creates FilterControls for all form controls named fctl*, configured by their Tag (field|type|operator) or the data source | uses: FilterControlCollection, SqlTools
 

@@ -50,11 +50,12 @@ Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterVal
 '
 ' Parameters:
 '     Code     - Code of the requested condition
-'     SqlTool  - SqlTools instance of the manager; build the condition with it (e.g. BuildCriteria)
 '     Criteria - (ByRef) condition; empty string: no condition
 '     Cancel   - (ByRef) True: do not filter
 '
 ' Remarks:
+'     Build the condition with SqlTool of the manager (e.g. SqlTool.BuildCriteria), so it uses
+'     the configured SQL format. Do not change the settings of this instance.
 '     Cancel = True: ApplyFilter (and the auto filter mode) ends without raising FilterStringChanged,
 '     CreateFilterString raises FilterControlError_CriteriaRequestCanceled,
 '     TryCreateFilterString returns False. The manager shows no message.
@@ -64,7 +65,7 @@ Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterVal
 '     ApplyFilter or CreateFilterString. On an error show the message and set Cancel = True.
 '
 '---------------------------------------------------------------------------------------
-Public Event FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Public Event FilterCriteriaRequest(ByVal Code As String, _
                                    ByRef Criteria As String, ByRef Cancel As Boolean)
 
 Private Sub Class_Initialize()
@@ -166,9 +167,9 @@ Private Sub m_FilterControls_FilterValueRequest(ByVal FilterValueCode As String,
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
 End Sub
 
-Private Sub m_FilterControls_FilterCriteriaRequest(ByVal Code As String, ByVal SqlTool As SqlTools, _
+Private Sub m_FilterControls_FilterCriteriaRequest(ByVal Code As String, _
                                                   ByRef Criteria As String, ByRef Cancel As Boolean)
-   RaiseEvent FilterCriteriaRequest(Code, SqlTool, Criteria, Cancel)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub
 
 Private Sub m_FilterControls_FilterValuesChanged()
