@@ -42,6 +42,32 @@ Public Event FilterStringChanged(ByVal NewFilterString As String)
 Public Event FilterValuesChanged()
 Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
 
+'---------------------------------------------------------------------------------------
+' Event: FilterCriteriaRequest
+'---------------------------------------------------------------------------------------
+'
+' Let the form supply a condition added with FilterControlCollection.AddCriteriaRequest
+'
+' Parameters:
+'     Code     - Code of the requested condition
+'     Criteria - (ByRef) condition; empty string: no condition
+'     Cancel   - (ByRef) True: do not filter
+'
+' Remarks:
+'     Build the condition with SqlTool of the manager (e.g. SqlTool.BuildCriteria), so it uses
+'     the configured SQL format. Do not change the settings of this instance.
+'     Cancel = True: ApplyFilter (and the auto filter mode) ends without raising FilterStringChanged,
+'     CreateFilterString raises FilterControlError_CriteriaRequestCanceled,
+'     TryCreateFilterString returns False. The manager shows no message.
+'     With several event handlers each one sees the values set before:
+'     set Criteria only if it is still empty and do not reset Cancel.
+'     The event handler handles its own errors: an error in it does not reach the caller of
+'     ApplyFilter or CreateFilterString. On an error show the message and set Cancel = True.
+'
+'---------------------------------------------------------------------------------------
+Public Event FilterCriteriaRequest(ByVal Code As String, _
+                                   ByRef Criteria As String, ByRef Cancel As Boolean)
+
 Private Sub Class_Initialize()
    Set m_FilterControls = New FilterControlCollection
 End Sub
@@ -82,14 +108,68 @@ Public Property Get FilterControls() As FilterControlCollection
    Set FilterControls = m_FilterControls
 End Property
 
+'---------------------------------------------------------------------------------------
+' Function: CreateFilterString
+'---------------------------------------------------------------------------------------
+'
+' Build the filter string from the filter controls
+'
+' Returns:
+'     String
+'
+' Remarks:
+'     Raises FilterControlError_CriteriaRequestCanceled if a FilterCriteriaRequest handler
+'     sets Cancel = True. Use TryCreateFilterString to detect this without an error.
+'
+'---------------------------------------------------------------------------------------
 Public Function CreateFilterString() As String
-   
+
    CreateFilterString = FilterControls.CriteriaString(SqlTool)
+
+End Function
+
+'---------------------------------------------------------------------------------------
+' Function: TryCreateFilterString
+'---------------------------------------------------------------------------------------
+'
+' Build the filter string from the filter controls without raising an error on Cancel
+'
+' Parameters:
+'     FilterString - (ByRef) filter string; empty string if canceled
+'
+' Returns:
+'     Boolean - False if a FilterCriteriaRequest handler set Cancel = True
+'
+' Remarks:
+'     All other errors are passed on to the caller.
+'
+'---------------------------------------------------------------------------------------
+Public Function TryCreateFilterString(ByRef FilterString As String) As Boolean
+
+On Error GoTo HandleErr
+
+   FilterString = CreateFilterString
+   TryCreateFilterString = True
+
+ExitHere:
+   Exit Function
+
+HandleErr:
+   If Err.Number = FilterControlError.FilterControlError_CriteriaRequestCanceled Then
+      FilterString = vbNullString
+      Resume ExitHere
+   End If
+   Err.Raise Err.Number, Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
 
 End Function
 
 Private Sub m_FilterControls_FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
+End Sub
+
+Private Sub m_FilterControls_FilterCriteriaRequest(ByVal Code As String, _
+                                                  ByRef Criteria As String, ByRef Cancel As Boolean)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub
 
 Private Sub m_FilterControls_FilterValuesChanged()
@@ -138,10 +218,12 @@ Public Sub UseFilter()
 End Sub
 
 Public Sub ApplyFilter()
-   
+
    Dim NewFilterString As String
-   NewFilterString = CreateFilterString
-   
+   If Not TryCreateFilterString(NewFilterString) Then
+      Exit Sub
+   End If
+
    RaiseEvent FilterStringChanged(NewFilterString)
    
 End Sub

@@ -51,6 +51,8 @@ Private Const m_WhereReplacementText As String = "[WhereStatement]"
 
 Public Event FilterValuesChanged()
 Public Event FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
+Public Event FilterCriteriaRequest(ByVal Code As String, _
+                                   ByRef Criteria As String, ByRef Cancel As Boolean)
 
 Private Sub Class_Initialize()
    Set m_FilterControls = New Collection
@@ -160,8 +162,44 @@ Public Sub AddMultiControlCriteria( _
       .SetSubControls Controls
       m_FilterControls.Add .Self
    End With
-   
+
 End Sub
+
+'---------------------------------------------------------------------------------------
+' Function: AddCriteriaRequest
+'---------------------------------------------------------------------------------------
+'
+' Adds a condition that the form supplies through the FilterCriteriaRequest event
+' of the FilterControlManager, e.g. for special cases that one data field cannot express.
+'
+' Parameters:
+'     Code     - Code passed to the event to identify the condition
+'     Controls - Optional controls that trigger refiltering like normal filter controls;
+'                RemoveFilterValues clears them. Without controls the condition is only
+'                requested when the criteria string is built.
+'
+' Returns:
+'     FilterControl
+'
+' Remarks:
+'     The condition keeps its place in the collection, so it also works inside AddGroup,
+'     AddSubSelectCriteria and AddExistsCriteria.
+'     The event handler returns the condition in Criteria (empty: no condition) and builds it
+'     with FilterControlManager.SqlTool. Cancel = True stops filtering: ApplyFilter ends without raising
+'     FilterStringChanged, CreateFilterString raises FilterControlError_CriteriaRequestCanceled.
+'
+'---------------------------------------------------------------------------------------
+Public Function AddCriteriaRequest(ByVal Code As String, ParamArray Controls() As Variant) As FilterControl
+
+   With New FilterControl
+      Set .EventBridge = m_EventBridge
+      .CriteriaRequestCode = Code
+      .SetSubControls Controls
+      m_FilterControls.Add .Self
+      Set AddCriteriaRequest = .Self
+   End With
+
+End Function
 
 Public Property Get Items() As Collection
    Set Items = m_FilterControls
@@ -197,6 +235,11 @@ End Sub
 
 Private Sub m_EventBridge_FilterValueRequest(ByVal FilterValueCode As String, ByRef FilterValue As String)
    RaiseEvent FilterValueRequest(FilterValueCode, FilterValue)
+End Sub
+
+Private Sub m_EventBridge_FilterCriteriaRequest(ByVal Code As String, _
+                                                ByRef Criteria As String, ByRef Cancel As Boolean)
+   RaiseEvent FilterCriteriaRequest(Code, Criteria, Cancel)
 End Sub
 
 Private Sub m_EventBridge_FilterValuesChanged(ByVal FilterControlRef As FilterControl)
