@@ -3,9 +3,13 @@
 Keywords: filter controls, filter fields, filter bar, dynamic filter, filter criteria, WHERE clause from form fields,
 apply filter, reset filter, auto filter, several lists, subforms, record source, list box, like with wildcards,
 filter string builder, search form, filter form, unbound filter controls, form header filter, continuous form,
-subform filter, trigger only control, refilter without condition, reference date, base condition, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
+subform filter, trigger only control, refilter without condition, reference date, base condition, criteria request,
+condition from form code, special case criteria, combo box list item or typed text, additional filter string,
+cancel filter, Filterfelder, Filterleiste, dynamischer Filter, Filter aus Steuerelementen,
 Filterkriterien aus Formularfeldern, Suchformular, Filterformular, ungebundene Steuerelemente, Formularkopf,
-Endlosformular, Unterformular filtern, Stichtag, Grundbedingung, neu filtern ohne Filterbedingung
+Endlosformular, Unterformular filtern, Stichtag, Grundbedingung, neu filtern ohne Filterbedingung,
+Bedingung aus Formularcode, Sonderfall-Bedingung, Kombifeld Listeneintrag oder Freitext, zusätzlicher Filterstring,
+Filtern abbrechen
 
 The filter controls of a form produce one filter string; what happens with it is decided by the form. Use the finished
 string as often as needed: form or subform filter, several lists each with its own base condition, `RecordSource`,
@@ -14,12 +18,14 @@ string as often as needed: form or subform filter, several lists each with its o
 ## Import
 
 - `form/filter/FilterControlManager.cls` - variant A: register the controls; auto filter, apply, reset and change
-  events are built in. The normal case for a filter bar with auto filter, apply and reset buttons. Dependencies are
-  added by the import (FilterControlCollection, FilterControl, FilterControlEventBridge, FilterStringBuilder, SqlTools,
-  StringCollection).
+  events are built in. The normal case for a filter bar with auto filter, apply and reset buttons. Single special
+  cases that one field, operator and value cannot express are supplied by the form with `.AddCriteriaRequest`
+  (see j). Dependencies are added by the import (FilterControlCollection, FilterControl, FilterControlEventBridge,
+  FilterStringBuilder, SqlTools, StringCollection).
 - `data/FilterStringBuilder.cls` - variant B: a function of the form module reads `Me.<control>` and returns
-  `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. for complex criteria that are put together
-  at runtime with `Select Case` or `If`.
+  `.ToString`; the form calls it itself (button, AfterUpdate, code). E.g. when most criteria are computed at runtime
+  (`Select Case`, `If`, conditions that depend on each other): one readable function instead of many criteria
+  requests.
 
 The ACLib FilterFormWizard add-in generates the code of both variants for a form; the code below follows its
 structure.

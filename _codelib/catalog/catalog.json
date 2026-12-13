@@ -8434,6 +8434,12 @@
         "refilter without condition",
         "reference date",
         "base condition",
+        "criteria request",
+        "condition from form code",
+        "special case criteria",
+        "combo box list item or typed text",
+        "additional filter string",
+        "cancel filter",
         "Filterfelder",
         "Filterleiste",
         "dynamischer Filter",
@@ -8447,7 +8453,12 @@
         "Unterformular filtern",
         "Stichtag",
         "Grundbedingung",
-        "neu filtern ohne Filterbedingung"
+        "neu filtern ohne Filterbedingung",
+        "Bedingung aus Formularcode",
+        "Sonderfall-Bedingung",
+        "Kombifeld Listeneintrag oder Freitext",
+        "zusätzlicher Filterstring",
+        "Filtern abbrechen"
       ],
       "imports": [
         "form/filter/FilterControlManager.cls",
