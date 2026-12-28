@@ -28,8 +28,6 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
-#Const ScriptingEarlyBinding = 0
-
 Private Const GitHubContentBaseUrl As String = "https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
 Private Const GitHubApiBaseUrl As String = "https://api.github.com/repos/{owner}/{repo}/"
 
@@ -331,6 +329,8 @@ End Function
 
 Sub NormalizeDownloadFile(ByVal InputFile As String)
 
+' Early binding: set ScriptingEarlyBinding = 1 in the conditional compilation arguments of the project
+' (requires a reference to Microsoft Scripting Runtime)
 #If ScriptingEarlyBinding Then
    Dim TextStreamIn As Scripting.TextStream, TextStreamOut As Scripting.TextStream
 #Else
