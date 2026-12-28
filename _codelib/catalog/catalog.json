@@ -2454,7 +2454,7 @@
           "summary": "Determines the handle for the detail area of a form"
         },
         {
-          "signature": "Function GetFooterSection(ByVal Hwnd As Long) As LongPtr",
+          "signature": "Function GetFooterSection(ByVal Hwnd As LongPtr) As LongPtr",
           "summary": "Determines the handle for the footer of a form"
         },
         {
