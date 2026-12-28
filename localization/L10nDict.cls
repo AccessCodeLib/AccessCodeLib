@@ -42,8 +42,9 @@ Private m_BaseLangCode As String
 Private m_LangCode As String
 Private m_LangSeparatorChar As String
 
-#Const ScriptingDictEarlyBinding = 0
-#If ScriptingDictEarlyBinding Then
+' Early binding: set ScriptingEarlyBinding = 1 in the conditional compilation arguments of the project
+' (requires a reference to Microsoft Scripting Runtime)
+#If ScriptingEarlyBinding Then
    Private m_Dict As Scripting.Dictionary
 #Else
    Private m_Dict As Object
@@ -58,7 +59,7 @@ Public Event DictionaryRefreshed()
     Private Declare Function GetUserDefaultUILanguage Lib "kernel32.dll" () As Long
 #End If
 
-#If DictEarlyBinding Then
+#If ScriptingEarlyBinding Then
 Private Property Get Dict() As Scripting.Dictionary
 #Else
 Private Property Get Dict() As Object
