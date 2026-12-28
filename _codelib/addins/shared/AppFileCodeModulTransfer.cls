@@ -64,7 +64,7 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Sub TransferCodeModules(ParamArray CodeModulNames() As Variant)
-   
+
    Dim i As Long
    Dim ArrSize As Long
 
@@ -86,11 +86,11 @@ End Sub
 '
 '---------------------------------------------------------------------------------------
 Public Function ReplaceCodeModules(ParamArray CodeModulNames() As Variant) As Boolean
-   
+
    Dim i As Long
    Dim ArrSize As Long
    Dim vbp As Object 'VBProject
- 
+
    'VBProject of the application:
    Set vbp = VbeTools.CurrentVbProject
 
@@ -98,19 +98,19 @@ Public Function ReplaceCodeModules(ParamArray CodeModulNames() As Variant) As Bo
    If Not (vbp Is Nothing) Then
       ArrSize = UBound(CodeModulNames)
       For i = 0 To ArrSize
-      
+
          If CheckCodeModule(CodeModulNames(i)) And (UseVbComponentsImport = False) Then
             'Modul löschen
             vbp.VBComponents.Remove vbp.VBComponents(CodeModulNames(i))
          End If
-         
+
          'Module aktualisieren
          TransferCodeModul CurrentProject, acModule, CodeModulNames(i)
-         
+
       Next
       ReplaceCodeModules = True
    End If
-   
+
    Set vbp = Nothing
 
 End Function
@@ -129,7 +129,7 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Public Function CheckCodeModules(ParamArray CodeModulNames() As Variant) As Boolean
-   
+
    Dim i As Long
    Dim ModulesExists As Boolean
    Dim ArrSize As Long
@@ -139,7 +139,7 @@ Public Function CheckCodeModules(ParamArray CodeModulNames() As Variant) As Bool
    For i = 0 To ArrSize
       ModulesExists = ModulesExists And CheckCodeModule(CodeModulNames(i), False)
    Next
-   
+
    CheckCodeModules = ModulesExists
 
 End Function
@@ -160,7 +160,7 @@ End Function
 '---------------------------------------------------------------------------------------
 Public Function CheckCodeModule(ByVal CodeModulName As String, _
                        Optional ByVal TransferMissingModule As Boolean = False) As Boolean
-   
+
    Dim rst As DAO.Recordset
    Dim IsMissing As Boolean
 
@@ -168,12 +168,12 @@ Public Function CheckCodeModule(ByVal CodeModulName As String, _
    IsMissing = rst.EOF
    rst.Close
    Set rst = Nothing
-   
+
    If IsMissing And TransferMissingModule Then
       TransferCodeModul CurrentProject, acModule, CodeModulName
       IsMissing = False
    End If
-   
+
    CheckCodeModule = Not IsMissing
 
 End Function
@@ -194,7 +194,7 @@ Public Sub TransferCodeModul(ByVal TargetProject As Access.CurrentProject, _
                              ByVal ObjType As AcObjectType, ByVal CodeModulName As String)
 
    Dim FileName As String
-   
+
    FileName = FileTools.GetNewTempFileName
    CurrentApplication.CreateAppFile CodeModulName, FileName
    If UseVbComponentsImport And ObjType = acModule Then
@@ -215,12 +215,12 @@ Public Sub TransferCodeModul(ByVal TargetProject As Access.CurrentProject, _
       TargetProject.Application.LoadFromText ObjType, CodeModulName, FileName
    End If
    Kill FileName
-   
-   
+
+
 End Sub
 
 Private Sub ConvertToSaveAsTextFile(ByVal FilePath As String)
-   
+
    Const SEARCHSTRING_ATTRIBUTNAME_BEGIN As String = "Attribute VB_Name = """
 
    Dim Pos As Long
@@ -233,23 +233,23 @@ Private Sub ConvertToSaveAsTextFile(ByVal FilePath As String)
    CheckString = String$(LOF(FileNumber), 0)
    Get FileNumber, , CheckString
    Close FileNumber
-   
+
    Pos = InStr(1, CheckString, SEARCHSTRING_ATTRIBUTNAME_BEGIN)
    If Pos <= 1 Then
       Exit Sub
    End If
-   
+
    CheckString = Mid(CheckString, Pos)
-   
+
    NewFile = FilePath & "_SaT"
    FileNumber = FreeFile
    Open NewFile For Binary Access Write As FileNumber
    Put FileNumber, , CheckString
    Close FileNumber
-   
+
    Kill FilePath
    Name NewFile As FilePath
-   
+
 End Sub
 
 Private Property Get CurrentCodeModulWriter() As CodeModuleWriter
