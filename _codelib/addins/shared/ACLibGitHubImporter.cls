@@ -28,6 +28,8 @@ Attribute VB_Exposed = False
 Option Compare Database
 Option Explicit
 
+#Const ScriptingEarlyBinding = 0
+
 Private Const GitHubContentBaseUrl As String = "https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
 Private Const GitHubApiBaseUrl As String = "https://api.github.com/repos/{owner}/{repo}/"
 
@@ -126,24 +128,24 @@ End Property
 ' Sub: UpdateCodeModules
 '---------------------------------------------------------------------------------------
 Public Sub UpdateCodeModules()
-   
+
    Dim SelectSql As String
    Dim IsFirstRecord As Boolean
-   
+
    SelectSql = "select id, url from usys_Appfiles where url > ''"
-   
+
    With CreateObject("ADODB.Recordset")
       .CursorLocation = 3 'adUseClient
       .Open SelectSql, CodeProject.Connection, 1, 1 ' 1 = adOpenKeyset, 1 = adLockReadOnly
       Set .ActiveConnection = Nothing
-   
+
       IsFirstRecord = True
       Do While Not .EOF
          UpdateCodeModuleInTable .Fields(0).Value, .Fields(1).Value, IsFirstRecord
          If IsFirstRecord Then IsFirstRecord = False
          .MoveNext
       Loop
-      
+
       .Close
 
    End With
@@ -153,11 +155,11 @@ End Sub
 Private Sub UpdateCodeModuleInTable(ByVal ModuleName As String, ByVal ACLibPath As String, Optional ByVal Requery As Boolean = False)
 
    Dim TempFile As String
-   
-   
+
+
    TempFile = FileTools.TempPath & ModuleName & FileTools.GetFileExtension(ACLibPath, True)
    DownloadACLibFileFromWeb ACLibPath, TempFile
-   
+
    CurrentApplication.SaveAppFile ModuleName, TempFile, False, "SccRev", Me.RevisionString(Requery)
    Kill TempFile
 
@@ -169,21 +171,21 @@ Friend Sub DownloadACLibFileFromWeb(ByVal ACLibPath As String, ByVal TargetFileP
 
    DownLoadUrl = FillRepositoryData(GitHubContentBaseUrl)
    DownLoadUrl = Replace(DownLoadUrl, "{path}", ACLibPath)
-   
+
    DownloadFileFromWeb DownLoadUrl, TargetFilePath
 
 End Sub
 
 Private Function FillRepositoryData(ByVal StringWithPlaceHolder As String) As String
-   
+
    Dim TempValue As String
-   
+
    TempValue = Replace(StringWithPlaceHolder, "{owner}", RepositoryOwner)
    TempValue = Replace(TempValue, "{repo}", RepositoryName)
    TempValue = Replace(TempValue, "{branch}", BranchName)
-   
+
    FillRepositoryData = TempValue
-   
+
 End Function
 
 Private Function GetLastCommitFromWeb() As Date
@@ -194,20 +196,20 @@ Private Function GetLastCommitFromWeb() As Date
 
    Dim CommitUrl As String
    Dim LastCommitInfo As String
-   
+
    CommitUrl = FillRepositoryData(GitHubApiBaseUrl) & "commits/" & BranchName
 
    Const RevisionTag As String = "Revision "
 
    Dim JsonString As String
    JsonString = GetJsonString(CommitUrl)
-   
+
    Dim LastCommitPos As Long
    LastCommitPos = InStr(1, JsonString, """committer"":")
    LastCommitPos = InStr(LastCommitPos, JsonString, """date"":") + Len("date"": """)
    '"date": "2023-05-14T09:34:04Z"
    LastCommitInfo = Mid(JsonString, LastCommitPos, Len("2023-05-14T09:34:04"))
-   
+
    GetLastCommitFromWeb = CDate(Replace(LastCommitInfo, "T", " "))
 
 End Function
@@ -218,13 +220,13 @@ Friend Function GetJsonString(ByVal ApiUrl As String) As String
    Dim ApiAuthToken As String
    Dim json As Object
    Dim xml As Object 'MSXML2.XMLHTTP6
-   
+
    ApiUrl = FillRepositoryData(ApiUrl)
-   
+
    ApiAuthToken = GitHubApiAuthorizationToken
 
    Set xml = CreateObject("MSXML2.XMLHTTP.6.0")
-   
+
    xml.Open "GET", ApiUrl, False
    If Len(ApiAuthToken) > 0 Then
      xml.setRequestHeader "Authorization", ApiAuthToken
@@ -235,7 +237,7 @@ Friend Function GetJsonString(ByVal ApiUrl As String) As String
        DoEvents
    Wend
    ApiResponse = xml.responseText
-   
+
    GetJsonString = ApiResponse
 
 End Function
@@ -245,7 +247,7 @@ Private Sub OpenIEandLoadHtmlDoc(ByVal Url As String, ByRef IE As Object, ByRef 
    Dim TimeOut As Long
    Dim RunInTimeOut As Boolean
    Dim ErrHdlCnt As Long
-   
+
    Dim ErrNumber As Long
    Dim ErrDescription As String
 
@@ -263,16 +265,16 @@ On Error Resume Next
    On Error GoTo 0
       Err.Raise ErrNumber, "ACLibWebImporter.OpenIEandLoadHtmlDoc", ErrDescription
    End If
-   
+
 On Error GoTo 0
-   
+
    With IE
       TimeOut = Timer + 10
       Do While .Busy And (Not RunInTimeOut)
          DoEvents
          If Timer > TimeOut Then RunInTimeOut = True
       Loop
-      
+
       If Not RunInTimeOut Then
          .Visible = 0
          .navigate Url
@@ -282,7 +284,7 @@ On Error GoTo 0
             If Timer > TimeOut Then RunInTimeOut = True
          Loop
       End If
-      
+
       If RunInTimeOut Then
          On Error Resume Next
          IE.Quit
@@ -290,9 +292,9 @@ On Error GoTo 0
          On Error GoTo 0
          Err.Raise vbObjectError, "OpenIEandLoadHtmlDoc", "Time-Out beim Laden von '" & Url & "'"
       End If
-      
+
       Set HtmlDoc = IE.Document
-             
+
    End With
 
 End Sub
@@ -302,13 +304,13 @@ Private Sub DownloadFileFromWeb(ByVal Url As String, ByVal TargetPath As String)
    If FileExists(TargetPath) Then Kill TargetPath
    DeleteUrlCacheEntry Url
    URLDownloadToFile 0, Url, TargetPath, 0, 0
-   
+
    If IsUTF16(TargetPath) Then 'Forms/Reports
       Exit Sub
    End If
-   
+
    NormalizeDownloadFile TargetPath ' fix issues with import as module instead of Class
-   
+
 End Sub
 
 Function IsUTF16(ByVal InputFile As String) As Boolean
@@ -324,33 +326,40 @@ Function IsUTF16(ByVal InputFile As String) As Boolean
         End If
     End If
     Close #FileNumber
-    
+
 End Function
 
 Sub NormalizeDownloadFile(ByVal InputFile As String)
 
+#If ScriptingEarlyBinding Then
    Dim TextStreamIn As Scripting.TextStream, TextStreamOut As Scripting.TextStream
+#Else
+   Const ForReading As Long = 1
+   Const ForWriting As Long = 2
+   Const TristateUseDefault As Long = -2
+   Dim TextStreamIn As Object, TextStreamOut As Object
+#End If
    Dim TempFile As String
    Dim TextLine As String
-   
+
    TempFile = InputFile & ".temp"
 
-   With New Scripting.FileSystemObject
-   
+   With CreateObject("Scripting.FileSystemObject")
+
       Set TextStreamIn = .OpenTextFile(InputFile, ForReading, False)
       Set TextStreamOut = .OpenTextFile(TempFile, ForWriting, True, TristateUseDefault)
-    
+
       Do While Not TextStreamIn.AtEndOfStream
          TextLine = TextStreamIn.ReadLine
          TextStreamOut.Write TextLine & vbCrLf
       Loop
-      
+
       TextStreamIn.Close
       TextStreamOut.Close
-      
+
       .DeleteFile InputFile
       .MoveFile TempFile, InputFile
-    
+
    End With
 
 End Sub
