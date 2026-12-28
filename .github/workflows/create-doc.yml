@@ -15,11 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy Docs
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Build Docs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,6 +29,17 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: './docs'
+
+  # Separate job: right after the upload the artifact may not be listed by the API yet,
+  # and a re-run of the failed deployment must not upload a second artifact.
+  deploy:
+    name: Deploy Docs
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
