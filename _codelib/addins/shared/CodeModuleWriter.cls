@@ -38,14 +38,14 @@ Option Explicit
 #Else
    Private m_CodeModule As Object
    Private m_CurrentVbProject As Object
-   
+
    Public Enum vbext_ProcKind
       vbext_pk_Proc = 0
       vbext_pk_Let = 1
       vbext_pk_Set = 2
       vbext_pk_Get = 3
    End Enum
-   
+
    Public Enum vbext_ComponentType
       vbext_ct_StdModule = 1
       vbext_ct_ClassModule = 2
@@ -69,7 +69,7 @@ Public Property Get CodeModule() As Object
 #End If
 
    Set CodeModule = m_CodeModule
-   
+
 End Property
 
 #If VBIDE_EARLYBINDING Then
@@ -95,7 +95,7 @@ Public Sub AddCodeToEventProcedure(ByVal EventName As String, ByVal ObjectName A
    Dim ProcEndLine As Long
    Dim CodeCheckLineStart As Long
    Dim CodeCheckLineEnd As Long
-   
+
    StartLine = FindEventProcedureBodyLine(EventName, ObjectName, ProcEndLine)
 
    If StartLine < 0 Then
@@ -105,11 +105,11 @@ Public Sub AddCodeToEventProcedure(ByVal EventName As String, ByVal ObjectName A
       CodeCheckLineEnd = ProcEndLine
       CodeExists = m_CodeModule.Find(Code, CodeCheckLineStart, 0, CodeCheckLineEnd, 0, True)
    End If
-   
+
    If Not CodeExists Then
       m_CodeModule.InsertLines StartLine + 1, vbNewLine & Code
    End If
-   
+
 End Sub
 
 Private Function FindEventProcedureBodyLine(ByVal EventName As String, ByVal ObjectName As String, _
@@ -164,7 +164,7 @@ Friend Property Get CurrentVbProject() As Object
    If m_CurrentVbProject Is Nothing Then
       Set m_CurrentVbProject = VbeTools.CurrentVbProject
    End If
-   
+
    Set CurrentVbProject = m_CurrentVbProject
 
 End Property
@@ -201,12 +201,12 @@ Public Sub ImportVbComponent(ByVal ComponentType As vbext_ComponentType, ByVal C
          CodeModuleExists = False
       End If
    End If
-  
+
    If Not CodeModuleExists Then
       Set vbc = VbcCol.Add(ComponentType)
       vbc.Name = CodeModulName
    End If
-   
+
    Set cm = vbc.CodeModule
    cm.DeleteLines 1, cm.CountOfLines
    cm.AddFromFile ImportFile
@@ -218,7 +218,7 @@ Public Sub ImportVbComponent(ByVal ComponentType As vbext_ComponentType, ByVal C
       'End
       DeleteClassHeaderLinesFromCodeModul cm
    End If
-   
+
    'Leerzeilen am Ende säubern
    Do While Len(Trim$(cm.Lines(cm.CountOfLines, 1))) = 0 And cm.CountOfLines > 1
       cm.DeleteLines cm.CountOfLines
@@ -240,10 +240,10 @@ Private Function GetComponentTypeFromFile(ByVal FilePath As String) As vbext_Com
    CheckString = String$(LOF(FileNumber), 0)
    Get FileNumber, , CheckString
    Close FileNumber
-   
+
    'Pos von VB_Name ermitteln (= Kennzeichen für Standardmodul oder Klasse)
    Pos = InStr(1, CheckString, SEARCHSTRING_ATTRIBUTNAME_BEGIN)
-   
+
    'Typ bestimmen
    If Pos > 0 Then
       CmType = vbext_ComponentType.vbext_ct_StdModule

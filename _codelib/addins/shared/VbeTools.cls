@@ -82,7 +82,7 @@ Friend Property Get FindVbProject(ByVal FilePath As String) As Object
          End If
       Next
    End If
-   
+
    Set FindVbProject = Proj
 
 End Property
@@ -138,7 +138,7 @@ Public Function CodeModuleExists(ByVal CodeModulName As String, Optional VbProje
    If VbProjectToScan Is Nothing Then
       Set VbProjectToScan = CurrentVbProject
    End If
-   
+
    Set VbcCol = VbProjectToScan.VBComponents
    For Each vbc In VbcCol
       If vbc.Name = CodeModulName Then
@@ -146,5 +146,5 @@ Public Function CodeModuleExists(ByVal CodeModulName As String, Optional VbProje
          Exit For
       End If
    Next
-   
+
 End Function
